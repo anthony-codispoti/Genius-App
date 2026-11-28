@@ -1152,7 +1152,7 @@ Return ONLY JSON: {"results":[{"id":0,"answer":"B","also_right":"","unsupported"
 }
 async function rewriteQuestions(story,items,bad,p){
   const payload=bad.map(i=>({id:i,question:items[i].q,choices:items[i].choices,keyed:items[i].correct_choice,...(items[i].partLabel==='Part B'?{part_a_question:(items[i-1]||{}).q}:{})}));
-  const raw=await callClaude([{role:'user',content:`These multiple-choice questions for ${p.name}, age ${p.age}, failed a check: the keyed answer is wrong, a second choice is also defensible, or the story does not support it. Rewrite each so exactly ONE choice is clearly right from the story. Keep the same skill and difficulty, 4 choices of similar length, and do not make the right one the longest. Where there is a "part_a_question", the choices must be sentences quoted exactly from the story.
+  const raw=await callClaude([{role:'user',content:`These multiple-choice questions for ${p.name}, age ${p.age}, failed a check: the keyed answer is wrong, a second choice is also defensible, or the story does not support it. Rewrite each so exactly ONE choice is clearly right from the story. Keep the same skill and difficulty, 4 choices of similar length, and do not make the right one the longest. Never mention a choice letter in full_answer (letters are reshuffled). Where there is a "part_a_question", the choices must be sentences quoted exactly from the story.
 
 STORY:
 ---
@@ -1369,6 +1369,7 @@ HINTS:
    hint2: Ask a focused yes/no or fill-in question about that exact moment — still no answer
    hint3_partial: A thinking tip: what to compare or look for. NEVER the answer, part of the answer, or the wording of the correct choice
    No hint may repeat the wording of the correct choice
+   NEVER refer to a choice by its letter in a hint or full_answer: the letters are reshuffled before the child sees them
 
 MULTIPLE CHOICE (non-math questions ONLY):
    For every "general", "lesson", and "fact" question, add a "choices" array with exactly 4 options and a "correct_choice" field:
