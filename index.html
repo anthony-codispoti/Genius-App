@@ -1036,6 +1036,7 @@ ${count>1?`- Problem${count>2?'s 2 to '+count:' 2'}: exactly two steps. The main
 - "answer_value": ONE number only (integer, decimal, fraction "3/4", mixed "2 1/2", or negative). No units, no clock times.
 - "calc": the same answer as plain arithmetic using only digits, + - * / and parentheses (write 2 1/2 as (2+1/2)).
 - hint1 points to where the numbers are, hint2 asks about the method, hint3 is a worked example with DIFFERENT numbers. No hint may contain the answer or finish the calculation.
+- Invent fresh situations and unusual numbers each time, not the textbook ones (variety code ${Math.floor(Math.random()*9000)+1000}).
 ${feedback?`\nA previous attempt was rejected. Avoid these faults:\n${feedback}\n`:''}
 Return ONLY JSON:
 {"problems":[{"facts":["..."],"q":"...","answer_value":"25","calc":"(130-2*40)/2","acceptable_variants":["25","25 feet"],"hint1":"...","hint2":"...","hint3":"...","full_answer":"steps and final number"${count>1?',"step2":{same fields except facts and step2; only on two-step problems}':''}}]}`;
@@ -1058,14 +1059,19 @@ For each id report:
 - "stated_in_text": true if the text itself states this answer or works the calculation out
 - "problem": a few words on what is wrong, or ""
 
-Return ONLY JSON: {"results":[{"id":"1","solvable":true,"answer":"25","stated_in_text":false,"problem":""}]}`;
+Then proofread the text itself, as a careful parent would. In "content_faults" list only clear faults you are sure of (otherwise leave it empty):
+- a real-world fact (science, history, nature, geography, units) that is false
+- unsafe behaviour or wrong safety advice that a child might copy, presented as a good idea
+Made-up characters, places and events are fine.
+
+Return ONLY JSON: {"results":[{"id":"1","solvable":true,"answer":"25","stated_in_text":false,"problem":""}],"content_faults":["short description"]}`;
 }
 // Returns a list of faults; empty means every question checked out.
 async function checkMath(text,problems){
   const raw=await callClaude([{role:'user',content:buildMathCheckPrompt(text,problems)}],'You are a careful math checker. Return only valid JSON.',8000,CHECK_THINK);
-  const res=(parseJsonLoose(raw)||{}).results;
+  const parsed=parseJsonLoose(raw)||{},res=parsed.results;
   if(!Array.isArray(res))return['the check did not return results'];
-  const faults=[];
+  const faults=(Array.isArray(parsed.content_faults)?parsed.content_faults:[]).filter(Boolean).map(f=>`wrong or unsafe content: ${f}`);
   mathSteps(problems).forEach(({id,step})=>{
     const r=res.find(x=>String(x.id)===id);
     if(!r)faults.push(`question ${id} was not checked`);
@@ -1248,7 +1254,8 @@ ${problems.flatMap(pr=>pr.facts||[]).map(f=>'  * '+f).join('\n')}
 ${mathSteps(problems).map(({step})=>'  * '+step.q).join('\n')}
 - NEVER state, work out, estimate or hint at any of those answers, and no character solves them, not even at the end
 - Do not add other numbers about the same things (no second measurement, count, time, price or metric conversion) that could change or contradict a problem
-- Add no other math puzzles`;
+- Add no other math puzzles, and no other measurements, angles, coordinates or counts that look like part of a problem
+- Accuracy and safety: every real-world fact must be true, and safety advice must be what an expert would tell a child (if unsure of a fact, leave it out)`;
 }
 function buildContinuationPrompt({firstPart,choice,profile,readingLevel,mathPlan,lifeLesson,wordLength,targets}){
   return `Continue this Choose-Your-Path story for ${profile.name}, age ${profile.age}.
