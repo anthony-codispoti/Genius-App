@@ -2050,6 +2050,10 @@ async function handleReadyForQuestions(){
     // A story saved before this update has no checked math yet: make it now
     if(!S.mathPlan)S.mathPlan=await makeMath({profile:p,mathDomain:S.mathDomain,mathLevel:st.mathLevel,count:numMathQ,spare:!!p.earnBack,story:S.fullStory});
     const plan=S.mathPlan,mathQs=()=>structuredClone(plan.problems);
+    const enough=Math.min(Math.max(5,numQ-2),numQ-1);
+    // If the key check drops too many, write the whole set once more
+    for(let round=0;round<2;round++){
+    if(round)setState({loadingMsg:'Writing a better set of questions…'});
     for(let attempt=0;attempt<2;attempt++){
       const raw=await callClaude([{role:'user',content:buildQuestionsPrompt({story:S.fullStory,lifeLesson:S.lifeLesson,profile:p,readingLevel:st.readingLevel,numQ,numMathQ,numFactQ,factCount,targets:S.targets})}],'You are a reading comprehension teacher. Return only valid JSON — no comments, no trailing commas.',8000);
       const parsed=parseJsonLoose(raw);
@@ -2066,6 +2070,8 @@ async function handleReadyForQuestions(){
     setState({loadingMsg:'Checking the answer key…'});
     items=await checkAnswerKeys(S.fullStory,items,p);
     items=items.map(safeReadingHints);
+    if(items.length>=enough)break;
+    }
     // Earn-back pool: plain single questions only (drop any Part B / Step 2 the AI added)
     let earnBackPool=p.earnBack?pool.filter(q=>q&&q.q&&q.type!=='math'&&Array.isArray(q.choices)&&q.correct_choice).map(q=>{const c={...q};delete c.part_b;delete c.step2;return shuffleChoices(c);}):[];
     if(earnBackPool.length){
@@ -2075,7 +2081,7 @@ async function handleReadyForQuestions(){
       earnBackPool=earnBackPool.map(safeReadingHints);
     }
     if(p.earnBack&&plan.spare){const m={...plan.spare};delete m.step2;delete m.facts;earnBackPool.push(m);}
-    if(items.length<Math.min(Math.max(5,numQ-2),numQ-1))throw new Error(`Got fewer than ${numQ} questions. Please retry.`);
+    if(items.length<enough)throw new Error(`Got fewer than ${numQ} questions. Please retry.`);
     startChoicePause(items[0]);
     setState({screen:'questions',qStartedAt:Date.now(),numQ:items.length,questions:items,currentQ:0,score:0,answers:[],wrongAttempts:[],wrongChoices:[],hintLevel:0,showFullAnswer:false,correctFeedback:null,expandedQDot:null,factBullets,factTopic,earnBackPool,earnBacksAdded:0,hl3At:null,ebNotice:null});
   }catch(err){setState({screen:S.format==='Choose-Your-Path'?'continuation':'story-detective',error:`Question generation failed: ${err.message}`});}
