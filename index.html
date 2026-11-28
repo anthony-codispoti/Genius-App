@@ -1012,7 +1012,9 @@ function safeMathHints(step,given){
   const known=parseNumbers(given);
   const out={...step};
   for(const k of ['hint1','hint2','hint3']){
-    const leak=!known.includes(ans)&&parseNumbers(out[k]).includes(ans);
+    const nums=parseNumbers(out[k]);
+    // A worked example that ends on the real answer leaks it even if that number is also a given
+    const leak=(k==='hint3'&&nums[nums.length-1]===ans)||(!known.includes(ans)&&nums.includes(ans));
     if(!out[k]||leak)out[k]=GENERIC_MATH_HINTS[k];
   }
   return out;
@@ -1035,7 +1037,8 @@ ${count>1?`- Problem${count>2?'s 2 to '+count:' 2'}: exactly two steps. The main
 - Answers must make sense in real life (no fractions of a person, basket or ticket) and be exact.
 - "answer_value": ONE number only (integer, decimal, fraction "3/4", mixed "2 1/2", or negative). No units, no clock times.
 - "calc": the same answer as plain arithmetic using only digits, + - * / and parentheses (write 2 1/2 as (2+1/2)).
-- hint1 points to where the numbers are, hint2 asks about the method, hint3 is a worked example with DIFFERENT numbers. No hint may contain the answer or finish the calculation.
+- hint1 points to where the numbers are, hint2 asks about the method, hint3 is one short finished worked example with DIFFERENT numbers and a different result (write it cleanly, no notes to yourself). No hint may contain the answer or finish the calculation.
+- On a two-step problem, the first part's full_answer stops at step 1.
 - Invent fresh situations and unusual numbers each time, not the textbook ones (variety code ${Math.floor(Math.random()*9000)+1000}).
 ${feedback?`\nA previous attempt was rejected. Avoid these faults:\n${feedback}\n`:''}
 Return ONLY JSON:
@@ -1200,6 +1203,28 @@ function safeReadingHints(q){
   const out={...q};
   for(const k of ['hint1','hint2','hint3_partial'])if(!out[k]||hintGivesAway(out[k],q))out[k]=GENERIC_READING_HINTS[k];
   return out;
+}
+
+// Word matching misses paraphrases, so a second call also reads the hints.
+async function checkHints(items){
+  const list=items.map((q,i)=>({q,i})).filter(x=>x.q.type!=='math'&&Array.isArray(x.q.choices));
+  if(!list.length)return items;
+  const payload=list.map(({q,i})=>{const ci='ABCD'.indexOf(q.correct_choice);return{id:i,question:q.q,right_choice:choiceText(q.choices[ci]),wrong_choices:q.choices.filter((_,k)=>k!==ci).map(choiceText),hints:{hint1:q.hint1,hint2:q.hint2,hint3_partial:q.hint3_partial}};});
+  try{
+    const raw=await callClaude([{role:'user',content:`A child sees these hints one at a time after a wrong pick. A hint GIVES IT AWAY if it repeats or rewords the right choice, or mentions an idea or word found only in the right choice, so the child could pick it without going back to the story. Saying where to look, or how to think about the question in general, is fine.
+
+${JSON.stringify(payload)}
+
+List only the hints that give it away. Return ONLY JSON: {"leaks":[{"id":0,"hints":["hint2"]}]}`}],'You check that hints do not give answers away. Return only valid JSON.',8000,STORY_THINK);
+    const out=[...items];
+    for(const l of ((parseJsonLoose(raw)||{}).leaks||[])){
+      if(!list.some(x=>x.i===Number(l.id))||!Array.isArray(l.hints))continue;
+      const q={...out[l.id]};
+      l.hints.forEach(k=>{if(GENERIC_READING_HINTS[k])q[k]=GENERIC_READING_HINTS[k];});
+      out[l.id]=q;
+    }
+    return out;
+  }catch(e){console.warn('Hint check skipped',e);return items;}
 }
 
 // ─── Prompts ──────────────────────────────────────────────────────────────────
@@ -2087,6 +2112,8 @@ async function handleReadyForQuestions(){
       try{const bad=await findBadKeys(S.fullStory,earnBackPool);earnBackPool=earnBackPool.filter((_,i)=>!bad.includes(i));}catch(e){console.warn('Spare key check skipped',e);}
       earnBackPool=earnBackPool.map(safeReadingHints);
     }
+    const hinted=await checkHints([...items,...earnBackPool]);
+    items=hinted.slice(0,items.length);earnBackPool=hinted.slice(items.length);
     if(p.earnBack&&plan.spare){const m={...plan.spare};delete m.step2;delete m.facts;earnBackPool.push(m);}
     if(items.length<enough)throw new Error(`Got fewer than ${numQ} questions. Please retry.`);
     startChoicePause(items[0]);
