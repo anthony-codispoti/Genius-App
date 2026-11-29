@@ -373,6 +373,9 @@ const MODEL_PARAMS={thinking:{type:'between_tools'}};
 // against max_tokens, so give these calls plenty of room.
 const STORY_THINK={thinking:{type:'adaptive'},output_config:{effort:'low'}};
 const CHECK_THINK={thinking:{type:'adaptive'},output_config:{effort:'medium'}};
+// Story proofreading uses Opus: in a 12-story comparison it caught more than
+// twice as many faults as Sonnet, for about 1-2 cents more per story.
+const PROOF_THINK={model:'claude-opus-5-5',thinking:{type:'adaptive'},output_config:{effort:'low'}};
 const ALL_MATH_DOMAINS=['Numbers and Operations','Fractions','Measurement and Data','Geometry','Algebra','Ratios and Proportions','Statistics and Probability'];
 const FACT_DOMAINS=[
   {id:'ancient_history',name:'Ancient History',icon:'🏛️',examples:'Egypt, Rome, Greece, Aztecs, Vikings'},
@@ -392,7 +395,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-11-28a';
+const APP_VERSION='v2026-11-28b';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -974,14 +977,13 @@ Reply ONLY with: {"correct":true} or {"correct":false}`;
   }catch{return false;}
 }
 
-// ─── Story math: written first, checked by code and a second solver ──────────
-// Nov 28 2026: the story writer used to invent the math while writing, so
-// stories often had problems that couldn't be solved, gave their own answer
-// away, or had a wrong key. Now: (1) the problems are written first and the
-// arithmetic is checked by code, (2) the story is written around them, (3) a
-// second call solves them from the story alone, without the key. A story is
-// shown only when that solver's answers match the key.
-const GENERIC_MATH_HINTS={hint1:'Find the part of the story that gives the numbers for this question.',hint2:'Write down each number you need. Which operation connects them?',hint3:'Try the same steps with small easy numbers first, then use the numbers from the story.'};
+// ─── Math: stand-alone word problems ─────────────────────────────────────────
+// Nov 28 2026: math used to be woven into the story, so stories often had
+// problems that couldn't be solved, gave their own answer away, or had a wrong
+// key. Now each question states every number it needs and only borrows the
+// story's characters. Code checks the arithmetic, and a second call solves each
+// question from its wording alone, without the key.
+const GENERIC_MATH_HINTS={hint1:'Read the question again and list every number it gives you.',hint2:'What is the question asking for? Which operation gets you there?',hint3:'Try the same steps with small easy numbers first, then use the numbers in the question.'};
 function calcValue(expr){
   const t=String(expr||'').replace(/×/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-');
   if(!/^[\d\s.+\-*\/()]+$/.test(t))return null;
@@ -1019,59 +1021,52 @@ function safeMathHints(step,given){
   }
   return out;
 }
-function buildMathPrompt({profile,mathDomain,mathLevel,topic,count,spare,story,feedback}){
+function buildMathPrompt({profile,mathDomain,mathLevel,count,spare,story,feedback}){
   const total=count+(spare?1:0);
   return`Write ${total} math word problem${total>1?'s':''} for ${profile.name}, age ${profile.age}.
 Skill: ${mathSkillFor(profile,mathDomain)} — ${profile.mathGrade||profile.grade} grade standard, difficulty about grade ${mathLevel.toFixed(1)}.
-${story?`Use ONLY numbers already stated in this story. Do not invent any.
+${story?`The child has just read the story below. Borrow its characters and setting for flavor ONLY. Each problem is its own separate little situation: do not ask about anything that happened in the story, do not say when in the story it happens, and do not use or contradict the story's numbers.
 STORY:
 ---
 ${story}
----`:`They will be built into a story about: ${topic}`}
+---`:''}
 
 RULES
+- STAND ALONE: each "q" contains EVERY number, unit and condition needed. A child who never saw the story can solve it.
 - Problem 1: one clear grade-level calculation (never trivial arithmetic below grade level).
-${count>1?`- Problem${count>2?'s 2 to '+count:' 2'}: exactly two steps. The main object asks ONLY for the step 1 result; "step2" starts "Step 1 gave you [result]." and asks for the final answer.\n`:''}${spare?`- Problem ${total}: one more one-step grade-level problem (a spare), about something different.\n`:''}- Each problem uses its own things and numbers, so no fact can be confused with another problem's.
-- "facts": short plain sentences that state EVERY number and condition needed, with units. ${story?'Quote what the story says.':'The story will repeat them.'} The facts must never state or work out an answer.
+${count>1?`- Problem${count>2?'s 2 to '+count:' 2'}: exactly two steps. The main "q" asks ONLY for the step 1 result; "step2.q" starts "Step 1 gave you [result]." then restates any other number it needs and asks for the final answer.\n`:''}${spare?`- Problem ${total}: one more one-step grade-level problem (a spare), about something different.\n`:''}- Short, plain sentences. Each problem uses its own things and numbers.
 - Nothing hidden or assumed: no unstated conversions other than standard units, no "about", only one possible reading.
-- Answers must make sense in real life (no fractions of a person, basket or ticket) and be exact.
+- Answers must make sense in real life (no fractions of a person, basket or ticket) and be exact. Every real-world detail must be true and safe.
 - "answer_value": ONE number only (integer, decimal, fraction "3/4", mixed "2 1/2", or negative). No units, no clock times.
 - "calc": the same answer as plain arithmetic using only digits, + - * / and parentheses (write 2 1/2 as (2+1/2)).
-- hint1 points to where the numbers are, hint2 asks about the method, hint3 is one short finished worked example with DIFFERENT numbers and a different result (write it cleanly, no notes to yourself). No hint may contain the answer or finish the calculation.
+- hint1 says which information to pull out, hint2 asks about the method, hint3 is one short finished worked example with DIFFERENT numbers and a different result (write it cleanly, no notes to yourself). No hint may contain the answer or finish the calculation.
 - On a two-step problem, the first part's full_answer stops at step 1.
 - Invent fresh situations and unusual numbers each time, not the textbook ones (variety code ${Math.floor(Math.random()*9000)+1000}).
 ${feedback?`\nA previous attempt was rejected. Avoid these faults:\n${feedback}\n`:''}
 Return ONLY JSON:
-{"problems":[{"facts":["..."],"q":"...","answer_value":"25","calc":"(130-2*40)/2","acceptable_variants":["25","25 feet"],"hint1":"...","hint2":"...","hint3":"...","full_answer":"steps and final number"${count>1?',"step2":{same fields except facts and step2; only on two-step problems}':''}}]}`;
+{"problems":[{"q":"...","answer_value":"25","calc":"(130-2*40)/2","acceptable_variants":["25","25 feet"],"hint1":"...","hint2":"...","hint3":"...","full_answer":"steps and final number"${count>1?',"step2":{same fields except step2; only on two-step problems}':''}}]}`;
 }
-// The second solver: sees the text and questions, never the key.
-function buildMathCheckPrompt(text,problems){
-  const qs=mathSteps(problems).map(({id,step,after})=>({id,...(after?{follows:after}:{}),q:after?String(step.q).replace(/^\s*Step 1 gave you[\s\S]*?\.(?=\s)/,'').trim():step.q}));
-  return`Check the math questions a child will be asked about this text. You do not have an answer key. Work each one out yourself from the text alone.
+// The second solver: sees the questions, never the key or the story.
+function buildMathCheckPrompt(problems){
+  const qs=mathSteps(problems).map(({id,step,after})=>({id,...(after?{follows:after}:{}),q:step.q}));
+  return`Check these math questions before a child sees them. Each question is all the child gets (no story, no other text). You do not have an answer key. Work each one out yourself.
 
-TEXT:
----
-${text}
----
-QUESTIONS (one with "follows" continues from that question's result):
+QUESTIONS (one with "follows" comes right after that question, and may use its numbers and result):
 ${JSON.stringify(qs)}
 
 For each id report:
-- "solvable": false if a needed number or condition is missing from the text, if the text gives two different values for something the question uses, or if the question could reasonably be read two ways
+- "solvable": false if a needed number or condition is missing, if two values conflict, or if the question could reasonably be read two ways
 - "answer": your answer as one number
-- "stated_in_text": true if the text itself states this answer or works the calculation out
+- "gives_away": true if the wording already states this answer or works it out (a "Step 1 gave you" sentence may state the earlier result, not this one)
 - "problem": a few words on what is wrong, or ""
 
-Then proofread the text itself, as a careful parent would. In "content_faults" list only clear faults you are sure of (otherwise leave it empty):
-- a real-world fact (science, history, nature, geography, units) that is false
-- unsafe behaviour or wrong safety advice that a child might copy, presented as a good idea
-Made-up characters, places and events are fine.
+In "content_faults" list only clear faults you are sure of (otherwise leave it empty): a false real-world fact, or unsafe behaviour presented as a good idea.
 
-Return ONLY JSON: {"results":[{"id":"1","solvable":true,"answer":"25","stated_in_text":false,"problem":""}],"content_faults":["short description"]}`;
+Return ONLY JSON: {"results":[{"id":"1","solvable":true,"answer":"25","gives_away":false,"problem":""}],"content_faults":["short description"]}`;
 }
 // Returns a list of faults; empty means every question checked out.
-async function checkMath(text,problems){
-  const raw=await callClaude([{role:'user',content:buildMathCheckPrompt(text,problems)}],'You are a careful math checker. Return only valid JSON.',8000,CHECK_THINK);
+async function checkMath(problems){
+  const raw=await callClaude([{role:'user',content:buildMathCheckPrompt(problems)}],'You are a careful math checker. Return only valid JSON.',8000,CHECK_THINK);
   const parsed=parseJsonLoose(raw)||{},res=parsed.results;
   if(!Array.isArray(res))return['the check did not return results'];
   const faults=(Array.isArray(parsed.content_faults)?parsed.content_faults:[]).filter(Boolean).map(f=>`wrong or unsafe content: ${f}`);
@@ -1079,13 +1074,13 @@ async function checkMath(text,problems){
     const r=res.find(x=>String(x.id)===id);
     if(!r)faults.push(`question ${id} was not checked`);
     else if(!r.solvable)faults.push(`"${step.q}" cannot be solved as written: ${r.problem}`);
-    else if(r.stated_in_text)faults.push(`the text gives away the answer to "${step.q}"`);
+    else if(r.gives_away)faults.push(`"${step.q}" gives away its own answer`);
     else if(gradeMathLocally(String(r.answer),step)!==true)faults.push(`"${step.q}" key is ${step.answer_value} but the checker got ${r.answer}. ${r.problem||''}`);
   });
   return faults;
 }
-// Write problems (and check the arithmetic in code). With a story, also have
-// the second solver confirm them against that story.
+// Write problems, check the arithmetic in code, then have the second solver
+// confirm each one. Nothing unchecked is ever returned.
 async function makeMath(opts){
   let feedback='';
   for(let attempt=0;attempt<3;attempt++){
@@ -1093,10 +1088,10 @@ async function makeMath(opts){
     const parsed=parseJsonLoose(raw);
     const problems=((parsed&&parsed.problems)||[]).slice(0,opts.count+(opts.spare?1:0));
     let faults=mathPlanErrors(problems,opts.count);
-    if(!faults.length&&opts.story)faults=await checkMath(opts.story,problems);
+    if(!faults.length)faults=await checkMath(problems);
     if(!faults.length){
       const clean=problems.map((pr,i)=>{
-        const given=[...(pr.facts||[]),pr.q].join(' ');
+        const given=String(pr.q);
         const out={...safeMathHints(pr,given),type:'math',skill:'math',difficulty:i>0&&i<opts.count?'stretch':'core'};
         if(pr.step2&&i>0&&i<opts.count)out.step2=safeMathHints(pr.step2,`${given} ${pr.step2.q}`);else delete out.step2;
         return out;
@@ -1108,51 +1103,97 @@ async function makeMath(opts){
   throw new Error('Could not build math that checks out. Please try again.');
 }
 function allProblems(plan){return[...plan.problems,...(plan.spare?[plan.spare]:[])];}
-// Story writer + check. A story that fails is rewritten; if a set of problems
-// fails twice, new problems are written. Nothing unchecked is ever returned.
-async function makeCheckedStory(mathOpts,storyPromptFor){
-  for(let round=0;round<2;round++){
-    const plan=await makeMath(mathOpts);
-    let feedback='';
-    for(let attempt=0;attempt<2;attempt++){
-      setState({loadingMsg:'Writing your story…'});
-      const story=await callClaude([{role:'user',content:storyPromptFor(plan)+(feedback?`\n\nA previous draft was rejected. Avoid these faults:\n${feedback}`:'')}],'You are a skilled children\'s fiction writer.',8000,STORY_THINK);
-      setState({loadingMsg:'Checking the math…'});
-      const faults=await checkMath(story,allProblems(plan));
-      if(!faults.length)return{story,plan};
-      console.warn('Story math rejected',faults);feedback=faults.join('\n');
-    }
-  }
-  throw new Error('Could not write a story with math that checks out. Please try again.');
+// The math is written in the background while the child reads.
+function mathKey(){return S.firstPart||S.fullStory||'';}
+function startMath(story){
+  const p=S.activeProfile,st=S.persistedState;
+  const job={key:mathKey(),child:p.id,promise:makeMath({profile:p,mathDomain:S.mathDomain,mathLevel:st.mathLevel,count:st.numMathQuestions||1,spare:!!p.earnBack,story})};
+  S.mathJob=job;
+  job.promise.then(plan=>{if(S.mathJob===job&&job.key===mathKey()&&job.child===(S.activeProfile||{}).id){S.mathPlan=plan;if(RESUMABLE_SCREENS.has(S.screen))saveDraft();}}).catch(e=>console.warn('Background math failed',e));
 }
+async function readyMath(){
+  if(S.mathPlan)return S.mathPlan;
+  const job=S.mathJob;
+  if(job&&job.key===mathKey()){try{return S.mathPlan=await job.promise;}catch{}}
+  startMath(S.fullStory);
+  return S.mathPlan=await S.mathJob.promise;
+}
+
+// ─── Story proofreading ──────────────────────────────────────────────────────
+// A second call fixes false facts, unsafe behaviour and contradictions with
+// small find-and-replace edits, applied by code.
+function buildProofPrompt(text,lockedPart){
+  return`Proofread this children's story as a careful parent and editor before a child reads it. Look for:
+1. Real-world facts (science, history, nature, geography, units, numbers in any in-story article) that are false or misleading
+2. Unsafe behaviour or wrong safety advice a child might copy, unless the story clearly shows it is wrong and what to do instead (examples: staying outside in thunder, going off alone without telling an adult, handling wild animals, harmful traps, unsupervised fire, heights or water)
+3. Plot contradictions: events out of order, someone knowing or holding something they could not, a clue that does not fit the solution
+Made-up characters, places and inventions are fine. Do not change style or anything that is merely a matter of taste. Never change lines that start "Option A:" or "Option B:" unless the choice itself is unsafe.
+${lockedPart?`\nThe reader has ALREADY READ this first part. Do not edit it; only fix the text under STORY, including anything that contradicts the first part.\nFIRST PART:\n---\n${lockedPart}\n---\n`:''}
+STORY:
+---
+${text}
+---
+For each real fault give the smallest edit that fixes it. "find" must be copied character for character from STORY and be long enough to appear only once. "replace" must read naturally in its place.
+Return ONLY JSON: {"fixes":[{"find":"...","replace":"...","why":"few words"}]} — {"fixes":[]} if nothing is wrong.`;
+}
+function applyFixes(text,fixes){
+  let out=text,n=0;
+  for(const f of(Array.isArray(fixes)?fixes:[])){
+    if(!f||typeof f.find!=='string'||typeof f.replace!=='string'||f.find.length<4)continue;
+    if(out.split(f.find).length!==2)continue; // must match exactly once
+    out=out.replace(f.find,()=>f.replace);n++;
+  }
+  return{text:out,applied:n};
+}
+async function proofread(text,lockedPart){
+  for(let attempt=0;attempt<2;attempt++){
+    const ask=how=>callClaude([{role:'user',content:buildProofPrompt(text,lockedPart)}],'You are a careful children\'s book editor. Return only valid JSON.',8000,how);
+    // If the proofreading model can't be reached, the main model does the job
+    const raw=await ask(PROOF_THINK).catch(e=>{console.warn('Proofreader unavailable',e);return ask(CHECK_THINK);});
+    const parsed=parseJsonLoose(raw);
+    if(!parsed||!Array.isArray(parsed.fixes))continue;
+    const r=applyFixes(text,parsed.fixes);
+    if(parsed.fixes.length)console.warn('Story proofread',parsed.fixes,`applied ${r.applied}`);
+    // An edit must never break the Choose-Your-Path choices
+    return/^\s*\**Option [AB]\b/m.test(text)&&!(/Option A/.test(r.text)&&/Option B/.test(r.text))?text:r.text;
+  }
+  throw new Error('Could not proofread the story. Please try again.');
+}
+// The story without its trailing "Option A / Option B" lines.
+function storyBody(text){return String(text||'').replace(/\n[ \t]*\**Option A\b[\s\S]*$/i,'').trim();}
 
 // ─── Answer-key check for reading questions ──────────────────────────────────
 // A second call answers every multiple-choice question without the key. Where
 // it disagrees, or sees two right answers, the question is rewritten and
 // checked again; one that still fails is dropped.
+function storyParas(story){return String(story||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);}
 async function findBadKeys(story,items){
   const list=items.map((q,i)=>({q,i})).filter(x=>x.q.type!=='math'&&Array.isArray(x.q.choices));
   if(!list.length)return[];
   const payload=list.map(({q,i})=>({id:i,question:q.q,...(q.partLabel==='Part B'?{part_a_question:(items[i-1]||{}).q}:{}),choices:q.choices}));
   const raw=await callClaude([{role:'user',content:`Answer these multiple-choice questions about a story. You do not have an answer key.
 
-STORY:
+STORY (paragraphs numbered):
 ---
-${story}
+${storyParas(story).map((t,i)=>`[${i}] ${t}`).join('\n\n')}
 ---
 QUESTIONS:
 ${JSON.stringify(payload)}
 
-For each id give "answer" (A-D, your best answer), "also_right" (another letter a careful reader could equally defend, else "") and "unsupported" (true if the story does not give enough to answer, or no choice is right). A "part_a_question" means the choices are sentences offered as evidence for that question.
+For each id give "answer" (A-D, your best answer), "also_right" (another letter a careful reader could equally defend, else "") and "unsupported" (true if the story does not give enough to answer, or no choice is right). Also give "paragraph" (the number of the one paragraph a reader most needs, or -1 if it takes the whole story) and "gives_away" (true if the wording of this question, or of another question listed here, makes the right choice obvious to someone who never read the story). A "part_a_question" means the choices are sentences offered as evidence for that question.
 
-Return ONLY JSON: {"results":[{"id":0,"answer":"B","also_right":"","unsupported":false}]}`}],'You are a careful reading teacher. Return only valid JSON.',8000,CHECK_THINK);
+Return ONLY JSON: {"results":[{"id":0,"answer":"B","also_right":"","unsupported":false,"gives_away":false,"paragraph":2}]}`}],'You are a careful reading teacher. Return only valid JSON.',8000,CHECK_THINK);
   const res=(parseJsonLoose(raw)||{}).results;
   if(!Array.isArray(res))throw new Error('key check returned nothing');
-  return list.filter(({q,i})=>{const r=res.find(x=>Number(x.id)===i);return r&&(r.unsupported||r.also_right||String(r.answer).trim().charAt(0).toUpperCase()!==q.correct_choice);}).map(x=>x.i);
+  return list.filter(({q,i})=>{
+    const r=res.find(x=>Number(x.id)===i);if(!r)return false;
+    if(Number.isInteger(r.paragraph))q.para=r.paragraph; // used for the hints
+    return r.unsupported||r.also_right||r.gives_away||String(r.answer).trim().charAt(0).toUpperCase()!==q.correct_choice;
+  }).map(x=>x.i);
 }
 async function rewriteQuestions(story,items,bad,p){
   const payload=bad.map(i=>({id:i,question:items[i].q,choices:items[i].choices,keyed:items[i].correct_choice,...(items[i].partLabel==='Part B'?{part_a_question:(items[i-1]||{}).q}:{})}));
-  const raw=await callClaude([{role:'user',content:`These multiple-choice questions for ${p.name}, age ${p.age}, failed a check: the keyed answer is wrong, a second choice is also defensible, or the story does not support it. Rewrite each so exactly ONE choice is clearly right from the story. Keep the same skill and difficulty, 4 choices of similar length, and do not make the right one the longest. Never mention a choice letter in full_answer (letters are reshuffled). Where there is a "part_a_question", the choices must be sentences quoted exactly from the story.
+  const raw=await callClaude([{role:'user',content:`These multiple-choice questions for ${p.name}, age ${p.age}, failed a check: the keyed answer is wrong, a second choice is also defensible, the story does not support it, or the wording gives the answer away. Rewrite each so exactly ONE choice is clearly right from the story. Keep the same skill and difficulty, 4 choices of similar length, and do not make the right one the longest. Never mention a choice letter in full_answer (letters are reshuffled). Where there is a "part_a_question", the choices must be sentences quoted exactly from the story.
 
 STORY:
 ---
@@ -1165,7 +1206,7 @@ Return ONLY JSON: {"fixes":[{"id":0,"q":"...","choices":["A. ...","B. ...","C. .
   for(const f of ((parseJsonLoose(raw)||{}).fixes||[])){
     const old=out[f.id];
     if(!old||!bad.includes(Number(f.id))||!f.q||!Array.isArray(f.choices)||f.choices.length!==4||!/^[A-D]$/.test(f.correct_choice)||!f.full_answer)continue;
-    out[f.id]=shuffleChoices({...old,q:f.q,choices:f.choices,correct_choice:f.correct_choice,full_answer:f.full_answer,hint2:GENERIC_READING_HINTS.hint2,hint3_partial:GENERIC_READING_HINTS.hint3_partial,keyFix:true});
+    out[f.id]=shuffleChoices({...old,q:f.q,choices:f.choices,correct_choice:f.correct_choice,full_answer:f.full_answer,keyFix:true});
     // Part B remembers Part A's answer: keep it in step with a rewrite
     const b=out[Number(f.id)+1];
     if(old.partLabel==='Part A'&&b&&b.partLabel==='Part B')out[Number(f.id)+1]={...b,partAAnswer:choiceText(out[f.id].choices['ABCD'.indexOf(out[f.id].correct_choice)])};
@@ -1188,9 +1229,41 @@ async function checkAnswerKeys(story,items,p){
     return out.map((q,i)=>q.partLabel==='Part A'&&drop.has(i+1)?{...q,partLabel:undefined}:q).filter((_,i)=>!drop.has(i));
   }catch(e){console.warn('Answer key check skipped',e);return items;}
 }
-// Hints must not hand over the answer. One that repeats the right choice's own
-// wording is replaced.
-const GENERIC_READING_HINTS={hint1:'Go back to the part of the story this question is about.',hint2:'Cross out choices the story does not support. What is left?',hint3_partial:'Find the sentence that proves it, then pick the choice that matches what it shows.'};
+// ─── Reading hints, written by code so they cannot give the answer away ───────
+// Hint 1 points to the paragraph, hint 2 says how to think about this kind of
+// question, hint 3 says how to test the choices.
+const SKILL_TIPS={
+  vocabulary:'Read the sentences just before and after the word. What would make sense there?',
+  figurative:'Picture the two things being compared. What do they have in common at that moment?',
+  inference:'The story does not say it straight out. Put two clues together.',
+  evidence:'Which sentence would convince someone who disagreed with you?',
+  theme:'Think about what the main character does differently by the end.',
+  setting:'Notice where and when this is, and how that changes what people can do.',
+  plot_events:'Put the events in order. What happened right before and right after?',
+  cause_effect:'Ask "why did that happen?" and then "what happened because of it?"',
+  point_of_view:'Who is telling this part? What do they know, think or feel?',
+  key_details:'Find the exact sentence that talks about this.',
+  info_explicit:'The article says this directly. Find the sentence.',
+  info_structure:'Look at how the parts are put in order and which signal words are used.',
+  fact_opinion:'A fact can be checked. An opinion is what someone thinks or feels.',
+  text_types:'Look at the shape of the writing: titles, headings, lists and quotes.',
+  compare_contrast:'Make two lists: how they are alike and how they differ.',
+  integration:'Use the article and the story together.',
+  informational:'Go back to the article inside the story.',
+};
+const DEFAULT_TIP='Decide what the question is really asking before you look at the choices.';
+const TEST_TIP='Test each choice one at a time: can you point to a sentence that supports it? Cross out the ones you cannot.';
+function placeHint(q,paras){
+  const i=q.para;
+  if(!Number.isInteger(i)||i<0||i>=paras.length)return'Think about the whole story, especially how it ends.';
+  const opening=paras[i].split(/\s+/).slice(0,6).join(' ');
+  const key=Array.isArray(q.choices)?normalizeText(choiceText(q.choices['ABCD'.indexOf(q.correct_choice)])):'';
+  const leaks=hintGivesAway(opening,q)||(key&&normalizeText(paras[i]).startsWith(normalizeText(opening))&&key.includes(normalizeText(opening).split(' ').slice(0,4).join(' ')));
+  if(!leaks)return`Reread the paragraph that starts: “${opening}…”`;
+  const where=i<paras.length/3?'beginning':i<paras.length*2/3?'middle':'end';
+  return`Reread the part near the ${where} of the story that this question is about.`;
+}
+// Word overlap: does this text repeat the right choice's own wording?
 function hintGivesAway(hint,q){
   const ci='ABCD'.indexOf(q.correct_choice);if(ci<0||!Array.isArray(q.choices))return false;
   const words=t=>new Set(String(t||'').toLowerCase().match(/[a-z']{4,}/g)||[]);
@@ -1198,42 +1271,23 @@ function hintGivesAway(hint,q){
   const h=words(hint),hits=key.filter(w=>h.has(w)).length;
   return hits>=3||(key.length>=2&&hits/key.length>=0.5);
 }
-function safeReadingHints(q){
+function readingHints(q,story){
   if(q.type==='math'||!Array.isArray(q.choices))return q;
-  const out={...q};
-  for(const k of ['hint1','hint2','hint3_partial'])if(!out[k]||hintGivesAway(out[k],q))out[k]=GENERIC_READING_HINTS[k];
-  return out;
-}
-
-// Word matching misses paraphrases, so a second call also reads the hints.
-async function checkHints(items){
-  const list=items.map((q,i)=>({q,i})).filter(x=>x.q.type!=='math'&&Array.isArray(x.q.choices));
-  if(!list.length)return items;
-  const payload=list.map(({q,i})=>{const ci='ABCD'.indexOf(q.correct_choice);return{id:i,question:q.q,right_choice:choiceText(q.choices[ci]),wrong_choices:q.choices.filter((_,k)=>k!==ci).map(choiceText),hints:{hint1:q.hint1,hint2:q.hint2,hint3_partial:q.hint3_partial}};});
-  try{
-    const raw=await callClaude([{role:'user',content:`A child sees these hints one at a time after a wrong pick. A hint GIVES IT AWAY if it repeats or rewords the right choice, or mentions an idea or word found only in the right choice, so the child could pick it without going back to the story. Saying where to look, or how to think about the question in general, is fine.
-
-${JSON.stringify(payload)}
-
-List only the hints that give it away. Return ONLY JSON: {"leaks":[{"id":0,"hints":["hint2"]}]}`}],'You check that hints do not give answers away. Return only valid JSON.',8000,STORY_THINK);
-    const out=[...items];
-    for(const l of ((parseJsonLoose(raw)||{}).leaks||[])){
-      if(!list.some(x=>x.i===Number(l.id))||!Array.isArray(l.hints))continue;
-      const q={...out[l.id]};
-      l.hints.forEach(k=>{if(GENERIC_READING_HINTS[k])q[k]=GENERIC_READING_HINTS[k];});
-      out[l.id]=q;
-    }
-    return out;
-  }catch(e){console.warn('Hint check skipped',e);return items;}
+  // Explanations must not name a letter: the choices are reshuffled
+  const full=String(q.full_answer||'').replace(/\s*\((?:choice |option )?[A-D]\)/g,'').replace(/\b(?:[Cc]hoice|[Aa]nswer) [A-D]\b(?!['’])/g,'that choice');
+  const right=Array.isArray(q.choices)?choiceText(q.choices['ABCD'.indexOf(q.correct_choice)]||''):'';
+  // On "which sentence proves it" questions, naming the paragraph names the answer
+  const hint1=q.skill==='evidence'?'Think back to your answer before this one. Which part of the story made you choose it?':placeHint(q,storyParas(story));
+  return{...q,full_answer:full.trim()||`The answer is: ${right}`,hint1,hint2:SKILL_TIPS[q.skill]||DEFAULT_TIP,hint3_partial:TEST_TIP};
 }
 
 // ─── Prompts ──────────────────────────────────────────────────────────────────
-function buildStoryPrompt({mathPlan,format,profile,readingLevel,mathLevel,mathDomain,lifeLesson,topic,storySummary,wordLength,heroName,factDomain,factCount,targets}){
+function buildStoryPrompt({format,profile,readingLevel,lifeLesson,topic,storySummary,wordLength,heroName,factDomain,factCount,targets}){
   const isCYP=format==='Choose-Your-Path';
   const part1Words=Math.round(wordLength*0.6);
   const formatInst=isCYP
     ?`FORMAT: Choose-Your-Path.\nWrite the story up to a decision point (~${part1Words} words). End with EXACTLY:\nOption A: [description]\nOption B: [description]\nSTOP there.`
-    :`FORMAT: Detective Mystery.\nBuild a mystery solvable only through careful reading. The math facts are part of the case, but the solution must not depend on working them out. Resolve the mystery by the end. ~${wordLength} words.`;
+    :`FORMAT: Detective Mystery.\nBuild a mystery solvable only through careful reading. Resolve the mystery by the end. ~${wordLength} words.`;
   const docInst=`
 IN-STORY DOCUMENT (informational text practice) — REQUIRED:
 - Partway through, a character reads a real-world style nonfiction document: a news article, field-guide entry, museum placard, encyclopedia excerpt, or instruction sheet (${isCYP?'place it before the decision point':'it should help with the mystery'})
@@ -1256,12 +1310,11 @@ FACTUAL LEARNING DOMAIN: ${factDomain}
 
 REQUESTED TOPIC/SETTING — HIGHEST PRIORITY, MUST BE HONORED EXACTLY:
 ${topic}${contNote}
-Everything below (facts, math, life lesson) must be built to fit inside this setting/request. Never drop, water down, or substitute this request to make room for anything else in this prompt.
+Everything below (facts, life lesson) must be built to fit inside this setting/request. Never drop, water down, or substitute this request to make room for anything else in this prompt.
 
 ${readingSpec(readingLevel,profile)}${heroNote}
 ${factNote}
-${mathFactsText(mathPlan)}
-${isCYP?'All the math facts must appear BEFORE the decision point.\n':''}
+${STORY_RULES}
 LIFE LESSON: "${lifeLesson}" — shown through character ACTIONS only, never stated
 
 ${formatInst}
@@ -1270,23 +1323,17 @@ ${targetSetupText(targets)}
 Start the story immediately — no title headers, no preamble.`;
 }
 
-function mathFactsText(plan){
-  const problems=allProblems(plan);
-  return`MATH — CRITICAL. These problems are already written and checked. Build the facts into the story naturally:
-- State every fact below with exactly these numbers and units, clearly enough that a reader can find them
-${problems.flatMap(pr=>pr.facts||[]).map(f=>'  * '+f).join('\n')}
-- Later the reader will be asked:
-${mathSteps(problems).map(({step})=>'  * '+step.q).join('\n')}
-- NEVER state, work out, estimate or hint at any of those answers, and no character solves them, not even at the end
-- Do not add other numbers about the same things (no second measurement, count, time, price or metric conversion) that could change or contradict a problem
-- Add no other math puzzles, and no other measurements, angles, coordinates or counts that look like part of a problem
-- Accuracy and safety: every real-world fact must be true, and safety advice must be what an expert would tell a child (if unsure of a fact, leave it out)`;
-}
-function buildContinuationPrompt({firstPart,choice,profile,readingLevel,mathPlan,lifeLesson,wordLength,targets}){
+const STORY_RULES=`
+STORY RULES — the reader is a child:
+- Plan before you write: the order of events, who knows what and when, and (for a mystery) how each clue leads to the solution. Every clue must fit the ending.
+- Safety: no character does something dangerous that a child might copy. If danger appears (weather, water, fire, heights, animals, strangers, getting lost), they tell an adult and do exactly what a safety expert would advise, right away. No harmful traps. Choose-Your-Path options must both be safe choices.
+- Accuracy: every real-world fact must be true. If unsure of a fact, leave it out.
+- Do NOT write math puzzles or problems to solve; math questions are written separately.
+`;
+function buildContinuationPrompt({firstPart,choice,profile,readingLevel,lifeLesson,wordLength,targets}){
   return `Continue this Choose-Your-Path story for ${profile.name}, age ${profile.age}.
 ${readingSpec(readingLevel,profile)}
-${mathPlan?`MATH: the first part sets up these questions. NEVER solve them, reveal an answer, or add or change any number they use:\n${mathSteps(allProblems(mathPlan)).map(({step})=>'- '+step.q).join('\n')}`:'Add no new math.'}
-Life lesson: "${lifeLesson}" through actions only.
+${STORY_RULES}Life lesson: "${lifeLesson}" through actions only.
 
 First part (do not repeat):
 ---
@@ -1362,14 +1409,8 @@ ACCEPTABLE VARIANTS (critical for fair grading):
    Think of short answers, long answers, different word choices, number formats.
    Example for "how many gallons": ["4 and a quarter", "4 1/4", "4.25", "four and a quarter gallons", "four and a quarter", "4¼"]
 
-HINTS:
-   hint1: Name the EXACT story moment — "[Character] [specific action] [specific location in story]"
-          Example: "Look at the part where Marco reads Mrs. Patel's note in the garden shed"
-          NOT: "reread the middle section"
-   hint2: Ask a focused yes/no or fill-in question about that exact moment — still no answer
-   hint3_partial: A thinking tip: what to compare or look for. NEVER the answer, part of the answer, or the wording of the correct choice
-   No hint may repeat the wording of the correct choice
-   NEVER refer to a choice by its letter in a hint or full_answer: the letters are reshuffled before the child sees them
+Do NOT write hints. NEVER refer to a choice by its letter in full_answer: the letters are reshuffled before the child sees them.
+A question's wording must never reveal its own answer or the answer to another question.
 
 MULTIPLE CHOICE (non-math questions ONLY):
    For every "general", "lesson", and "fact" question, add a "choices" array with exactly 4 options and a "correct_choice" field:
@@ -1385,11 +1426,11 @@ Return a JSON OBJECT (not array) with these keys:
   "fact_topic": "The specific subtopic you chose (e.g., 'Roman aqueducts' or 'how volcanoes form')",
   "fact_bullets": ["Short punchy real-world fact 1", "..." /* exactly ${fc} of these */],
   "questions": [
-    non-math: {"q":"...","type":"lesson|general|fact","skill":"inference",${targets?'"also":"inference (optional)",':''}"difficulty":"core|stretch","choices":["A. ...","B. ...","C. ...","D. ..."],"correct_choice":"B","part_b":{"q":"Which sentence from the story best supports the answer to Part A?","choices":["A. \"...\"","B. \"...\"","C. \"...\"","D. \"...\""],"correct_choice":"C","full_answer":"..."},"hint1":"...","hint2":"...","hint3_partial":"...","full_answer":"..."}
+    non-math: {"q":"...","type":"lesson|general|fact","skill":"inference",${targets?'"also":"inference (optional)",':''}"difficulty":"core|stretch","choices":["A. ...","B. ...","C. ...","D. ..."],"correct_choice":"B","part_b":{"q":"Which sentence from the story best supports the answer to Part A?","choices":["A. \"...\"","B. \"...\"","C. \"...\"","D. \"...\""],"correct_choice":"C","full_answer":"..."},"full_answer":"..."}
   ]${profile.earnBack?',\n  "earn_back": [ /* same question formats as above */ ]':''}
 }
 
-${profile.earnBack?`- earn_back: (top-level key, NOT inside "questions") ${profile.earnBack} EXTRA standalone multiple-choice reading questions used only if ${profile.name} misses one (one per skill, use his focus skills, at least one about the in-story document; no part_b; same choices/correct_choice/hints/full_answer format). Different from every question above
+${profile.earnBack?`- earn_back: (top-level key, NOT inside "questions") ${profile.earnBack} EXTRA standalone multiple-choice reading questions used only if ${profile.name} misses one (one per skill, use his focus skills, at least one about the in-story document; no part_b; same choices/correct_choice/full_answer format). Different from every question above
 `:''}- fact_topic: the specific angle you picked (one phrase, e.g. "Roman aqueducts")
 - fact_bullets: exactly ${fc} real facts from the domain — short, punchy, surprising. NOT summaries of the story. Real-world truths that appeared in the story.
 - questions array: ${n-nm} items total (a two-part question = 2 items), i.e. ${n-nm-(lessonTwoPart?1:0)-genTwoPart} question objects
@@ -1564,11 +1605,27 @@ function handleCheckpoint(ci){
   // Miss: reread page 2 (timer restarts), then continue without re-asking
   else setState({checkpointShow:false,checkpointDone:true,checkpointResult:'missed',checkpointMsg:'Not quite — reread this page carefully.',pageIdx:1,pageShownAt:Date.now(),pageHiddenMs:0});
 }
+// A second call answers a quick check question without its key.
+async function quickCheckOk(passage,r){
+  try{
+    const raw=await callClaude([{role:'user',content:`Answer this from the passage alone. You do not have an answer key.
+
+PASSAGE:
+${passage}
+
+QUESTION: ${r.q}
+CHOICES: ${JSON.stringify(r.choices.map((c,i)=>({i,text:c})))}
+
+Return ONLY JSON: {"answer":<index>,"also_right":<another index a careful reader could defend, else -1>,"unsupported":<true if the passage does not settle it>}`}],'You are a careful reading teacher. Return only valid JSON.',3000,STORY_THINK);
+    const v=parseJsonLoose(raw);
+    return!!v&&v.answer===r.correct&&!(v.also_right>=0&&v.also_right!==r.correct)&&!v.unsupported;
+  }catch(e){console.warn('Quick check not verified',e);return false;}
+}
 async function prepareCheckpoint(text){
   const p=S.activeProfile;if(!p||!p.readPacing||!p.readPacing.checkpoint)return;
   const pages=storyPages(text);if(pages.length<3)return;
   const key=S.pageKey;
-  try{
+  for(let attempt=0;attempt<2;attempt++)try{
     const raw=await callClaude([{role:'user',content:`Write ONE quick multiple-choice check question for ${p.name} (age ${p.age}) about this page of a story he is reading. It should be easy for someone who read the page carefully and hard to guess for someone who skimmed: ask about a specific detail or what happened, not an opinion. 3 choices of similar length, one clearly correct.
 
 PAGE:
@@ -1576,7 +1633,10 @@ ${pages[1]}
 
 Return ONLY JSON: {"q":"...","choices":["...","...","..."],"correct":<0-2>}`}],'Return only valid JSON.',400);
     const r=parseJsonLoose(raw);
-    if(r&&r.q&&Array.isArray(r.choices)&&r.choices.length>=2&&Number.isInteger(r.correct)&&r.correct<r.choices.length&&(S.pageKey===key||S.pageKey==null))S.checkpoint={q:r.q,choices:r.choices,correct:r.correct};
+    if(r&&r.q&&Array.isArray(r.choices)&&r.choices.length>=2&&Number.isInteger(r.correct)&&r.correct>=0&&r.correct<r.choices.length&&await quickCheckOk(pages[1],r)){
+      if(S.pageKey===key||S.pageKey==null)S.checkpoint={q:r.q,choices:r.choices,correct:r.correct};
+      return;
+    }
   }catch{}
 }
 function renderStoryDetective(){return`<div class="session-hdr"><div><h2>🔍 Your Story</h2><span class="tag tag-accent">Detective</span></div></div>${pagedStory('main',S.fullStory,`${S.error?`<div class="error-box mb10">${eh(S.error)}</div>`:''}<button class="btn btn-primary btn-full btn-lg" id="readyForQBtn">Ready for questions →</button>`)}`;}
@@ -1592,7 +1652,7 @@ function renderDecision(){
 
 function renderContinuationLoading(){return`<div class="loading-center"><div class="spinner"></div><p>Writing what happens next…</p></div>`;}
 
-function renderContinuation(){return`<div class="session-hdr"><div><h2>📖 The Story Continues…</h2><span class="tag tag-accent">Choose Your Path</span></div></div>${(S.activeProfile||{}).readPacing?`<details class="mb10"><summary class="history-story-toggle">📖 Reread Part One</summary><div class="history-story">${eh(S.firstPart||'')}</div></details>`:''}${(S.activeProfile||{}).readPacing?pagedStory('cont',S.continuation,`${S.error?`<div class="error-box mb10">${eh(S.error)}</div>`:''}<button class="btn btn-primary btn-full btn-lg mt8" id="readyForQBtn">Ready for questions →</button>`,`<strong>— You chose: ${eh((S.topic||{}).choice||'')} —</strong>\n\n`):`<div class="story-panel mb16" style="max-height:68vh;"><div class="story-text"><strong>— Part One —</strong>\n${eh(S.firstPart||'')}\n\n<strong>— You chose: ${eh((S.topic||{}).choice||'')} —</strong>\n\n${eh(S.continuation||'')}</div></div>${S.error?`<div class="error-box mb10">${eh(S.error)}</div>`:''}<button class="btn btn-primary btn-full btn-lg mt8" id="readyForQBtn">Ready for questions →</button>`}`;}
+function renderContinuation(){return`<div class="session-hdr"><div><h2>📖 The Story Continues…</h2><span class="tag tag-accent">Choose Your Path</span></div></div>${(S.activeProfile||{}).readPacing?`<details class="mb10"><summary class="history-story-toggle">📖 Reread Part One</summary><div class="history-story">${eh(storyBody(S.firstPart))}</div></details>`:''}${(S.activeProfile||{}).readPacing?pagedStory('cont',S.continuation,`${S.error?`<div class="error-box mb10">${eh(S.error)}</div>`:''}<button class="btn btn-primary btn-full btn-lg mt8" id="readyForQBtn">Ready for questions →</button>`,`<strong>— You chose: ${eh((S.topic||{}).choice||'')} —</strong>\n\n`):`<div class="story-panel mb16" style="max-height:68vh;"><div class="story-text"><strong>— Part One —</strong>\n${eh(storyBody(S.firstPart))}\n\n<strong>— You chose: ${eh((S.topic||{}).choice||'')} —</strong>\n\n${eh(S.continuation||'')}</div></div>${S.error?`<div class="error-box mb10">${eh(S.error)}</div>`:''}<button class="btn btn-primary btn-full btn-lg mt8" id="readyForQBtn">Ready for questions →</button>`}`;}
 
 // ─── Questions Screen ──────────────────────────────────────────────────────────
 function renderQuestions(){
@@ -1644,12 +1704,14 @@ function renderQuestions(){
         ${q.earnBack||q.partLabel||q.difficulty==='stretch'?`<div class="mb8" style="display:flex;gap:6px;">${q.earnBack?'<span class="tag" style="border-color:var(--warning);color:var(--warning);">🔁 Earn-back</span>':''}${q.partLabel?`<span class="tag tag-accent">${eh(q.partLabel)}</span>`:''}${q.difficulty==='stretch'?'<span class="tag" style="border-color:var(--warning);color:var(--warning);">⭐ Challenge +5</span>':''}</div>`:''}
         ${q.partAAnswer?`<div class="text-xs text-muted mb8">Part A answer: ${eh(q.partAAnswer)}</div>`:''}
         <div style="font-size:1rem;font-weight:600;margin-bottom:14px;line-height:1.4;">${eh(q.q)}</div>
+        ${q.partLabel==='Step 2 of 2'&&qi>0?`<div class="text-xs text-muted mb8">Step 1 was: ${eh(qs[qi-1].q)}</div>`:''}
+        ${q.type==='math'?'<div class="text-xs text-muted mb8">🔢 Everything you need is in this question.</div>':''}
 
         ${wrongHTML}
 
         ${hl>=1&&!showFull?`<div class="hint-box mt10"><strong>Hint 1:</strong> ${eh(q.hint1)}</div>`:''}
         ${hl>=2&&!showFull?`<div class="hint-box mt10"><strong>Hint 2:</strong> ${eh(q.hint2)}</div>`:''}
-        ${hl>=3&&!showFull?`<div class="hint-box mt10">${q.hint3?`<strong>Hint 3 (worked example):</strong> ${eh(q.hint3)}<br><em class="text-muted text-sm">Now do the same steps with the numbers from the story.</em>`:`<strong>Hint 3 (thinking tip):</strong> ${eh(q.hint3_partial)}`}</div>`:''}
+        ${hl>=3&&!showFull?`<div class="hint-box mt10">${q.hint3?`<strong>Hint 3 (worked example):</strong> ${eh(q.hint3)}<br><em class="text-muted text-sm">Now do the same steps with the numbers in the question.</em>`:`<strong>Hint 3 (thinking tip):</strong> ${eh(q.hint3_partial)}`}</div>`:''}
         ${showFull?`<div class="answer-box mt10"><strong>Full answer:</strong> ${eh(q.full_answer)}</div>`:''}
 
         ${S.gradingError?`<div class="error-box mt10">${eh(S.gradingError)} <button class="btn btn-secondary mt8" style="padding:5px 12px;font-size:.82rem;" id="retryGradeBtn">Retry</button></div>`:''}
@@ -2037,16 +2099,16 @@ async function startSession(topicInput,isContinuation){
   S.resumedDraft=false;S.preSaveState=null;S.sessionSaved=false;
   S.focusLeaves=0;S.focusAwayMs=0;S.focusAwayAt=null;S.focusPaused=null;S.focusWasFS=false;
   if(p.focusMode)focusEnterFullscreen();
-  setState({screen:'loading',loadingMsg:'Setting up your math…',format,lifeLesson:lesson,mathDomain:domain,topic:{raw:topicInput,choice:null},sessionDate:today.toDateString(),score:0,currentQ:0,answers:[],wrongAttempts:[],wrongChoices:[],questions:null,firstPart:null,continuation:null,fullStory:null,mathPlan:null,hintLevel:0,showFullAnswer:false,correctFeedback:null,clarifyVisible:false,clarifyText:'',clarifyResponse:null,reviewScore:null,reviewReadingLevel:null,reviewMathLevel:null,error:null,expandedQDot:null,numQ,targets,earnBackPool:[],earnBacksAdded:0,hl3At:null,ebNotice:null});
+  setState({screen:'loading',loadingMsg:'Writing your story…',format,lifeLesson:lesson,mathDomain:domain,topic:{raw:topicInput,choice:null},sessionDate:today.toDateString(),score:0,currentQ:0,answers:[],wrongAttempts:[],wrongChoices:[],questions:null,firstPart:null,continuation:null,fullStory:null,mathPlan:null,mathJob:null,hintLevel:0,showFullAnswer:false,correctFeedback:null,clarifyVisible:false,clarifyText:'',clarifyResponse:null,reviewScore:null,reviewReadingLevel:null,reviewMathLevel:null,error:null,expandedQDot:null,numQ,targets,earnBackPool:[],earnBacksAdded:0,hl3At:null,ebNotice:null});
   try{
-    const{story,plan}=await makeCheckedStory(
-      {profile:p,mathDomain:domain,mathLevel:st.mathLevel,topic:topicFinal,count:st.numMathQuestions||1,spare:!!p.earnBack},
-      mathPlan=>buildStoryPrompt({mathPlan,format,profile:p,readingLevel:st.readingLevel,lifeLesson:lesson,topic:topicFinal,storySummary:isContinuation?st.lastStorySummary:null,wordLength,heroName:st.heroName,factDomain:S.factDomain||'',factCount:st.factIntensity||3,targets}));
-    S.mathPlan=plan;
+    const draft=await callClaude([{role:'user',content:buildStoryPrompt({format,profile:p,readingLevel:st.readingLevel,lifeLesson:lesson,topic:topicFinal,storySummary:isContinuation?st.lastStorySummary:null,wordLength,heroName:st.heroName,factDomain:S.factDomain||'',factCount:st.factIntensity||3,targets})}],'You are a skilled children\'s fiction writer.',8000,STORY_THINK);
+    setState({loadingMsg:'Proofreading your story…'});
+    const story=await proofread(draft);
     const pg={pageKey:null,pageIdx:0,checkpoint:null,checkpointShow:false,checkpointDone:false,checkpointResult:null,checkpointMsg:null};
     if(format==='Choose-Your-Path')setState({...pg,screen:'story-cyp',firstPart:story,storyStartedAt:Date.now(),storySeconds:null});
     else setState({...pg,screen:'story-detective',fullStory:story,storyStartedAt:Date.now(),storySeconds:null});
-    prepareCheckpoint(story.replace(/\n\s*Option A:[\s\S]*$/,''));
+    prepareCheckpoint(storyBody(story));
+    startMath(story);
   }catch(err){setState({screen:'home',error:`Story failed: ${err.message}`});}
 }
 
@@ -2055,16 +2117,9 @@ async function generateContinuation(choice){
   setState({screen:'continuation-loading'});
   const p=S.activeProfile,st=S.persistedState;
   try{
-  const base=buildContinuationPrompt({firstPart:S.firstPart,choice,profile:p,readingLevel:st.readingLevel,mathPlan:S.mathPlan,lifeLesson:S.lifeLesson,wordLength:st.storyWordLength||p.defaultStoryWords,targets:S.targets});
-  let cont=null,feedback='';
-  for(let attempt=0;attempt<3&&cont===null;attempt++){
-    const draft=await callClaude([{role:'user',content:base+(feedback?`\n\nA previous draft was rejected. Avoid these faults:\n${feedback}`:'')}],'You are a skilled children\'s fiction writer.',8000,STORY_THINK);
-    // The ending must not solve or contradict the math the reader already has
-    const faults=S.mathPlan?await checkMath((S.firstPart||'')+'\n\n'+draft,allProblems(S.mathPlan)):[];
-    if(!faults.length)cont=draft;else{console.warn('Continuation rejected',faults);feedback=faults.join('\n');}
-  }
-  if(cont===null)throw new Error('The ending did not pass the math check. Please try again.');
-  setState({screen:'continuation',continuation:cont,fullStory:(S.firstPart||'')+'\n\n'+cont});}
+  const draft=await callClaude([{role:'user',content:buildContinuationPrompt({firstPart:S.firstPart,choice,profile:p,readingLevel:st.readingLevel,lifeLesson:S.lifeLesson,wordLength:st.storyWordLength||p.defaultStoryWords,targets:S.targets})}],'You are a skilled children\'s fiction writer.',8000,STORY_THINK);
+  const cont=await proofread(draft,S.firstPart);
+  setState({screen:'continuation',continuation:cont,fullStory:`${storyBody(S.firstPart)}\n\nYou chose: ${choice}\n\n${cont}`});}
   catch(err){setState({screen:'story-cyp',error:`Continuation failed: ${err.message}`});}
 }
 
@@ -2080,9 +2135,11 @@ async function handleReadyForQuestions(){
     const numFactQ=Math.min(st.numFactQuestions||0,Math.max(numQ-numMathQ-1,0));
     const factCount=st.factIntensity||3;
     let items=[],factBullets=[],factTopic='',pool=[];
-    // A story saved before this update has no checked math yet: make it now
-    if(!S.mathPlan)S.mathPlan=await makeMath({profile:p,mathDomain:S.mathDomain,mathLevel:st.mathLevel,count:numMathQ,spare:!!p.earnBack,story:S.fullStory});
-    const plan=S.mathPlan,mathQs=()=>structuredClone(plan.problems);
+    if(!S.mathPlan)setState({loadingMsg:'Finishing your math…'});
+    const plan=await readyMath(),mathQs=()=>structuredClone(plan.problems);
+    setState({loadingMsg:'Generating questions…'});
+    // Older saved stories still carry their "Option A/B" lines
+    if(/\n[ \t]*\**Option A\b/i.test(S.fullStory||''))S.fullStory=String(S.fullStory).replace(/\n[ \t]*\**Option A\b[^\n]*\n[ \t]*\**Option B\b[^\n]*/i,'');
     const enough=Math.min(Math.max(5,numQ-2),numQ-1);
     // If the key check drops too many, write the whole set once more
     for(let round=0;round<2;round++){
@@ -2102,20 +2159,18 @@ async function handleReadyForQuestions(){
     items=await balanceChoiceLengths(items,p);
     setState({loadingMsg:'Checking the answer key…'});
     items=await checkAnswerKeys(S.fullStory,items,p);
-    items=items.map(safeReadingHints);
     if(items.length>=enough)break;
     }
+    items=items.map(q=>readingHints(q,S.fullStory));
     // Earn-back pool: plain single questions only (drop any Part B / Step 2 the AI added)
     let earnBackPool=p.earnBack?pool.filter(q=>q&&q.q&&q.type!=='math'&&Array.isArray(q.choices)&&q.correct_choice).map(q=>{const c={...q};delete c.part_b;delete c.step2;return shuffleChoices(c);}):[];
     if(earnBackPool.length){
       earnBackPool=await balanceChoiceLengths(earnBackPool,p);
       // Spares that fail the key check are simply left out
       try{const bad=await findBadKeys(S.fullStory,earnBackPool);earnBackPool=earnBackPool.filter((_,i)=>!bad.includes(i));}catch(e){console.warn('Spare key check skipped',e);}
-      earnBackPool=earnBackPool.map(safeReadingHints);
+      earnBackPool=earnBackPool.map(q=>readingHints(q,S.fullStory));
     }
-    const hinted=await checkHints([...items,...earnBackPool]);
-    items=hinted.slice(0,items.length);earnBackPool=hinted.slice(items.length);
-    if(p.earnBack&&plan.spare){const m={...plan.spare};delete m.step2;delete m.facts;earnBackPool.push(m);}
+    if(p.earnBack&&plan.spare){const m={...plan.spare};delete m.step2;earnBackPool.push(m);}
     if(items.length<enough)throw new Error(`Got fewer than ${numQ} questions. Please retry.`);
     startChoicePause(items[0]);
     setState({screen:'questions',qStartedAt:Date.now(),numQ:items.length,questions:items,currentQ:0,score:0,answers:[],wrongAttempts:[],wrongChoices:[],hintLevel:0,showFullAnswer:false,correctFeedback:null,expandedQDot:null,factBullets,factTopic,earnBackPool,earnBacksAdded:0,hl3At:null,ebNotice:null});
@@ -2208,11 +2263,11 @@ function startChoicePause(q){
 const REREAD_SECS_PER_WORD=0.3,REREAD_MIN_SECS=8;
 async function startReread(q,qi){
   const p=S.activeProfile||{};
-  const paras=String(S.fullStory||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const paras=storyParas(S.fullStory);
   if(paras.length<2)return;
   S.reread={qi,stage:'loading',startedAt:Date.now(),tries:0,reads:1};render();
   const correct=choiceText((q.choices||[])['ABCD'.indexOf(q.correct_choice)]||'');
-  try{
+  for(let attempt=0;attempt<2;attempt++)try{
     const raw=await callClaude([{role:'user',content:`${p.name} (age ${p.age}) missed this reading question, probably by not reading carefully.
 
 QUESTION: ${q.q}
@@ -2230,11 +2285,14 @@ Return ONLY JSON: {"paragraph":<number>,"q":"...","choices":["...","...","..."],
     if(!S.reread||S.reread.qi!==qi)return;
     const pi=r&&Number.isInteger(r.paragraph)?r.paragraph:-1;
     if(pi<0||pi>=paras.length||!r.q||!Array.isArray(r.choices)||r.choices.length<2||!Number.isInteger(r.correct)||r.correct<0||r.correct>=r.choices.length)throw new Error('bad reread JSON');
+    if(!await quickCheckOk(paras[pi],r))throw new Error('reread question failed its check');
+    if(!S.reread||S.reread.qi!==qi)return;
     // shuffle the choices
     const order=r.choices.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
     S.reread={...S.reread,stage:'read',para:paras[pi],paraIdx:pi,q:r.q,choices:order.map(i=>String(r.choices[i])),correct:order.indexOf(r.correct),shownAt:Date.now(),wrong:[]};
-    render();
+    render();return;
   }catch(e){
+    if(attempt===0&&S.reread&&S.reread.qi===qi)continue;
     console.warn('Reread step skipped',e);
     const qs=S.questions||[];if(qs[qi])qs[qi]={...qs[qi],reread:{status:'failed'}};
     S.reread=null;render();
