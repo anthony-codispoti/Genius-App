@@ -121,6 +121,9 @@ for cid, (name, focus) in KIDS.items():
             if m.get("recording"):
                 line += f", Riverside recording: {m['recording']}"
             print(line)
+            for c in m.get("check", []) + m.get("warmup", []):
+                if c.get("disputed"):
+                    print(f"    said 'my answer means the same' (check it): Q: {c.get('q')} | his answer: {c.get('userAnswer')} | expected: {c.get('answer', '?')}")
             for x in m.get("help", []):
                 print(f"    asked for help ({x.get('step')}): {x.get('q')}")
     print()

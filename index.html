@@ -395,7 +395,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-06c';
+const APP_VERSION='v2026-12-06d';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -2786,19 +2786,78 @@ const MISSION_SERIES={
       {title:'Eggman\'s Control Tower',details:['a tall metal tower with a red egg-shaped top','a giant screen showing a map of the Pixel Zone','robot guards shaped like cubes'],cause:'Tails unplugs the main cable, so every screen goes dark and the robots freeze',make:'Draw the Control Tower.'},
       {title:'The Pixel Zone Restored',details:['fireworks shaped like rings fill the sky','the ocean waves move normally again','all four friends stand together on a hill'],cause:'the friends put the Master Pixel back, so every zone returns to normal',make:'Draw the big celebration. This is the finale, so make it your best one.'},
     ]},
-  gio:{id:'film-room-1',title:'The Film Room',kind:'video',tool:'Riverside',words:600,
-    world:'A short magazine-style article for a young football fan who is brand new to making videos and has never used Riverside. Riverside is a website for recording and editing video in the browser. Explain every new word the first time it appears. Teach real ideas clearly, with real examples, and speak to the reader like a friendly coach. Facts about football history and rules must be accurate. Describe Riverside features in general terms (what they do and roughly where to look), never exact button names or step-by-step menus, and say it is fine to ask a parent for help finding something.',
+  // Gio: plain how-to lessons for Riverside, from zero. No story. Steps and
+  // button names come from Riverside's Help Center (read Dec 6, 2026); the
+  // writer may explain them but never change them. The 2 check questions are
+  // fixed and factual, so grading is not a judgment call.
+  gio:{id:'film-room-1',title:'The Film Room',kind:'video',tool:'Riverside',words:350,howto:true,
+    world:'Practical how-to lessons that teach a 12-year-old to record and edit videos in Riverside (a website for recording and editing video), starting from zero. Football, fantasy football and Madden are only the topics he talks about in his videos.',
     parts:[
-      {title:'Riverside 101: Your First Recording',details:['Riverside records you right in a web browser, in a space called a studio','before recording, check that the right camera and microphone are picked and that you can see and hear yourself','Riverside saves the recording in high quality, so wait for it to finish uploading before closing the page'],cause:'if you close the page too early, the upload stops and part of the recording can be lost',make:'In Riverside, record a 20-second channel intro: say your name and what your football videos will be about. Do a test first to check your camera and mic.'},
-      {title:'Look Good, Sound Good',details:['face the light: a window or lamp in front of you, not behind you','put the camera at eye level','a quiet room and a mic close to you matter more than an expensive camera'],cause:'light behind you turns your face into a dark shadow, so viewers cannot see you',make:'Record your 20-second intro again in Riverside, this time with the light in front of you, the camera at eye level and a quiet room.'},
-      {title:'The First 3 Seconds',details:['most viewers decide in the first few seconds whether to keep watching','three kinds of hooks: a question, a surprising moment, or a bold claim','highlight shows open with their biggest play, not the kickoff'],cause:'a weak opening makes viewers swipe away before they reach the good part',make:'Record a 30-second football video in Riverside about anything (your favorite player, a great play, your team). The first 3 seconds must be a hook.'},
-      {title:'Editing with Words',details:['Riverside turns your recording into a written transcript, a typed copy of everything you said','deleting words in the transcript cuts that part out of the video','cutting out pauses and "ums" is called a jump cut and makes a video move faster'],cause:'long pauses lower the energy, so editors cut them out to keep viewers watching',make:'Record about 45 seconds about your favorite team in Riverside. Then open the editor and cut it down to about 30 seconds by deleting pauses and "ums" in the transcript.'},
-      {title:'Sound Off: Why Captions Win',details:['many people watch videos with the sound off','captions are the words shown on screen, and they keep those viewers watching','good captions are short, big and easy to read'],cause:'viewers who cannot hear the video leave unless they can read it',make:'Take one of your Riverside recordings and turn on captions in the editor. Check them for mistakes and fix any wrong words.'},
-      {title:'Cover 2, Explained',details:['in Cover 2, two safeties each guard one deep half of the field','the cornerbacks stay short and cover the flats','the weak spots are deep down the middle and the sideline gap between the corner and the safety'],cause:'two deep safeties leave gaps, so smart offenses throw into the seams',make:'Record a 30-second video in Riverside explaining Cover 2 and where to attack it. Draw it on paper and hold it up to the camera, or describe a Madden play.'},
-      {title:'Start \'Em or Sit \'Em',details:['in PPR scoring, every catch is worth a point','volume (how many targets or carries a player gets) is more reliable than one big play','the matchup matters: a weak defense makes a start safer'],cause:'players who get the ball a lot score steadier points, so managers trust volume over luck',make:'Record a 30-second "start him or sit him" video in Riverside about one real player. Give 2 reasons that use ideas from the article.'},
-      {title:'Play-by-Play vs. Color',details:['the play-by-play announcer says what is happening: who, what and where','the color commentator explains why it happened','great broadcasts switch between the two'],cause:'fans need both the action and the reason, so broadcasts use two announcers',make:'Play or watch one Madden play, then record 30 seconds of commentary in Riverside. Do both jobs: play-by-play first, then color.'},
-      {title:'The Two-Minute Drill',details:['an incomplete pass or running out of bounds stops the clock','teams spike the ball to stop the clock without using a timeout','a hurry-up offense skips the huddle'],cause:'every second matters late in a half, so teams use plays that stop the clock',make:'Record a 30-second video in Riverside explaining one clock-stopping move and when a team should use it.'},
-      {title:'Tell a Story in 60 Seconds',details:['a good recap has three parts: setup, conflict and payoff','highlight shows follow this shape','end on a strong final moment'],cause:'stories with a clear conflict keep people watching to see how it ends',make:'Record a 60-second recap of a real game or a Madden game in Riverside with a clear setup, conflict and payoff. Trim it and add captions, using what you learned.'},
+      {title:'Riverside 101: Your First Recording',
+        steps:['Log in to Riverside and go to your studio (yours is called Gio).','In the sidebar on the left, click Home.','At the top of the page, click Record.','Under "Let\'s check your devices", type your name.','The first time only: click Request Camera Permissions, then click Allow.','Use the menus to pick your camera, microphone and speaker, and say whether you are wearing headphones.','Check the video preview on the left: can you see yourself?','Click Join Studio.','At the bottom of the studio, click Record. A short countdown runs, then you are recording.','When you are done, click Stop.','A chat panel shows the upload progress. Keep the page open until the upload is finished.'],
+        tips:['Every time you click Record and then Stop, Riverside saves a separate recording, called a take.','Riverside records on your computer first, then uploads, which is why the quality is so good and why you wait for the upload.'],
+        check:[{q:'Where is the Record button once you are inside the studio?',answer:'At the bottom of the studio',accept:['bottom']},{q:'After you click Stop, what must you wait for before closing the page?',answer:'The upload to finish',accept:['upload']}],
+        make:'Record a 20-second channel intro in your studio: say your name and what your football videos will be about.',
+        done:['Joined my studio with Join Studio','Picked my camera and microphone','Recorded and clicked Stop','Waited for the upload to finish']},
+      {title:'Find Your Recording and Open the Editor',
+        steps:['Log in to Riverside and go to your studio.','Click your project to open it.','In the menu at the top, click Recordings.','Scroll to the recording you want.','Under that recording, click Edit. The editor opens.','In the editor you see your video, plus the transcript: a typed copy of every word you said.','Press play and watch your video in the editor.'],
+        tips:['A project is a folder that holds your recordings and edits.','Nothing you do in the editor changes the original recording, so you can always start over.'],
+        check:[{q:'After you open your project, what do you click in the top menu to see your recordings?',answer:'Recordings',accept:['recording']},{q:'Which button under a recording opens it in the editor?',answer:'Edit',accept:['edit']}],
+        make:'Open your intro recording from last time in the editor and play it. Take a screenshot of the editor with the transcript showing.',
+        done:['Opened my project','Clicked Recordings','Clicked Edit under a recording','Played it in the editor']},
+      {title:'Cut Mistakes Using the Transcript',
+        steps:['Open your recording in the editor (project, then Recordings, then Edit).','In the transcript, highlight the words you want to cut, just like highlighting text in a document.','Click Delete.','The cut words turn gray with a line through them, and that part is gone from the video.','Changed your mind? Click the gray words to bring them back.'],
+        tips:['This is called text-based editing: you edit the video by editing the words.','Cut mistakes, long pauses and "um"s. A video with no dead air feels faster and keeps people watching.'],
+        check:[{q:'To cut a part out of your video, what do you highlight?',answer:'The words in the transcript',accept:['transcript','word','text']},{q:'After you delete words, how do they look in the transcript?',answer:'Gray with a line through them',accept:['gray','grey','line','strike','cross']}],
+        make:'Record about 45 seconds. Then cut it down to about 30 seconds by deleting mistakes, pauses and "um"s in the transcript.',
+        topic:'Your favorite NFL team: who they are, their best player, and how their season is going.',
+        done:['Recorded about 45 seconds','Opened it in the editor','Deleted at least 3 parts in the transcript','Watched the shorter version']},
+      {title:'Add Captions',
+        steps:['Open your recording in the editor.','In the editor toolbar, click Captions.','In the Captions panel, choose a style preset.','Click the caption words on the video to open the captions toolbar. Change the font, size or colors if you want.','Click and drag the captions to move them, for example so they do not cover your face.','Click outside your video tile to apply the changes.'],
+        tips:['Captions are the words shown on screen. Lots of people watch videos with the sound off, and captions keep them watching.','Captions are made from your transcript, so a wrong word in the transcript shows up in the captions too. You will learn to fix that soon.'],
+        check:[{q:'In the Captions panel, what do you choose first to give your captions a look?',answer:'A style preset',accept:['preset','style']},{q:'How do you move captions to a different spot on the video?',answer:'Click and drag them',accept:['drag']}],
+        make:'Record a 30-second video, cut any mistakes, then add captions. Pick a style and move the captions so they do not cover your face.',
+        topic:'Start \'em or sit \'em: pick one real NFL player for this week, say start or sit, and give 2 reasons.',
+        done:['Recorded 30 seconds','Cut my mistakes','Turned on captions and picked a style','Moved the captions to a good spot']},
+      {title:'Export Your Video',
+        steps:['Open your edit in the editor.','In the top right corner of the editor, click Export.','Select Export.','In the Export clip panel, choose Video.','Pick the Video quality. 1080p HD is a good choice.','Click Export video.','The video is made in the background, and an email arrives when it is ready.','Find the finished file in your project\'s Exports tab.'],
+        tips:['Exporting turns your edit into one video file you can share or post.','You can keep editing while it exports.'],
+        check:[{q:'Where is the Export button in the editor?',answer:'In the top right corner',accept:['top right','right']},{q:'Where do you find your finished video after it exports?',answer:'In the project\'s Exports tab',accept:['exports','export tab','email']}],
+        make:'Export your captioned start-or-sit video from last time (or any edit) as a 1080p video. Take a screenshot of it in the Exports tab.',
+        done:['Clicked Export in the top right','Chose Video and a quality','Clicked Export video','Found it in the Exports tab']},
+      {title:'Fix Wrong Words',
+        steps:['Open your recording in the editor.','In the transcript, click and select the wrong word.','Click Correct. (Shortcut: press C.)','Type the right word.','Click Correct to save it, or click Correct all to fix that word everywhere it appears.','Fixed words get a dotted purple underline, and your captions use the fixed words too.'],
+        tips:['Player names are often heard wrong by the computer, so always check them.','Correct only changes the spelling. It does not cut anything from the video.'],
+        check:[{q:'After you select a wrong word, which button do you click to fix it?',answer:'Correct',accept:['correct']},{q:'Which button fixes the same word everywhere at once?',answer:'Correct all',accept:['correct all',' all']}],
+        make:'Record 30 seconds naming your 5 favorite NFL players and one thing each does well. Fix every misspelled name with Correct, then turn on captions to check them.',
+        done:['Recorded 30 seconds','Found at least one wrong word','Fixed it with Correct or Correct all','Checked the captions']},
+      {title:'Look Good, Sound Good',
+        steps:['From Home, click Record to get to "Let\'s check your devices".','Use the menus to pick your camera and your microphone.','Choose whether you are wearing headphones.','Look at the preview on the left and fix your setup before you join.','Click Join Studio, then Record.'],
+        tips:['Face the light: a window or lamp in front of you, not behind you. Light behind you turns your face into a dark shadow.','Put the camera at eye level, not looking up your nose.','A quiet room and sitting close to the mic matter more than an expensive camera.'],
+        check:[{q:'Where should your light be: in front of you or behind you?',answer:'In front of you',accept:['front']},{q:'What do you click to go from the device check into the studio?',answer:'Join Studio',accept:['join']}],
+        make:'Set up your light in front of you and your camera at eye level, then record a 30-second video. Cut it and add captions.',
+        topic:'Explain your favorite Madden play: the formation, what each key player does, and why it works.',
+        done:['Light in front of me','Camera at eye level','Recorded 30 seconds','Cut it and added captions']},
+      {title:'Record Several Takes',
+        steps:['Join your studio and click Record.','Say your line, then click Stop. That is one take.','Click Record again for the next try. Every Record and Stop makes a new take.','Each take gets its own card in the chat panel, with an Open project button.','Later, all your takes are on the project\'s Recordings page. Open the best one with Edit.'],
+        tips:['Pros record the same part several times and keep the best one.','Try something different each take: a different first sentence, more energy, or a slower pace.'],
+        check:[{q:'What happens each time you click Record and then Stop?',answer:'Riverside makes a new take (a new recording)',accept:['take','new recording','new video']},{q:'Where can you see all your takes later?',answer:'On the project\'s Recordings page',accept:['recordings']}],
+        make:'Record the same 20-second opening 3 times, as 3 takes, trying a different first sentence each time. Open the best take in the editor.',
+        topic:'The opening of a video about the best play of the week. Your first sentence should make people want to keep watching.',
+        done:['Recorded 3 takes','Tried a different first sentence each time','Found the takes on the Recordings page','Opened the best one with Edit']},
+      {title:'Remove Pauses and Ums',
+        steps:['Open your recording in the editor.','Filler words like "um" and "uh" are marked in the transcript. Highlight them and click Delete, just like any other words.','For silent pauses, Riverside has an AI tool called Remove pauses. Look for it among the editor\'s AI tools. If you cannot find it, take a screenshot and ask for help.','Everything you remove can be brought back, so it is safe to try.'],
+        tips:['Cutting out a pause so the video jumps ahead is called a jump cut. YouTubers use jump cuts all the time.','Do not cut every breath. A tiny pause after a big point helps it land.'],
+        check:[{q:'What is a filler word? Give one example.',answer:'A word like um or uh',accept:['um','uh','like','erm']},{q:'What is a cut that removes a pause so the video jumps ahead called?',answer:'A jump cut',accept:['jump']}],
+        make:'Record about 45 seconds, then remove the "um"s and long pauses until it is about 30 seconds.',
+        topic:'How a team saves time in the last two minutes of a half: spiking the ball, running out of bounds, and the no-huddle offense.',
+        done:['Recorded about 45 seconds','Deleted the ums and uhs','Removed long pauses','Watched the faster version']},
+      {title:'Final Project: A 60-Second Recap',
+        steps:['Record your recap in your studio (Record, then Stop).','Open it in the editor: project, then Recordings, then Edit.','Cut mistakes, pauses and "um"s in the transcript (highlight, then Delete).','Fix wrong names with Correct.','Click Captions and pick a style.','Click Export in the top right, choose Video, and click Export video.'],
+        tips:['A good recap has 3 parts: the setup (who played and what was at stake), the conflict (what went wrong or got close) and the payoff (how it ended).','End on your strongest moment, not on "so yeah".'],
+        check:[{q:'What are the 3 parts of a good recap?',answer:'Setup, conflict and payoff',accept:[]},{q:'What do you click to turn your finished edit into a video file?',answer:'Export',accept:['export']}],
+        make:'Make a 60-second recap of a real game or one of your Madden games, using every skill: record, cut, fix words, captions, export.',
+        done:['Recorded the recap','Cut mistakes and pauses','Fixed wrong words','Added captions','Exported it']},
     ]},
 };
 const MISSION_SCREENS=new Set(['mission-loading','mission-warmup','mission-read','mission-check','mission-make','mission-show','mission-grading','mission-done']);
@@ -2823,10 +2882,28 @@ function missionWarmupQs(st,ser){
   out.push({...recent.check[seed%recent.check.length],from:recent.title});
   const older=past.filter(m=>m!==recent&&dayN(m.date)>=3);
   if(older.length){const o=older[seed%older.length];out.push({...o.check[(seed+1)%o.check.length],from:o.title});}
-  return out.map(q=>({q:q.q,answer:q.answer,from:q.from}));
+  return out.map(q=>({q:q.q,answer:q.answer,accept:q.accept||null,from:q.from}));
 }
 
+function buildHowToPrompt(p,ser,part,idx,level){
+  return`Write lesson ${idx+1} of 10 in a how-to series called "${ser.title}" for ${p.name}, age ${p.age}. He is learning Riverside (a website for recording and editing video) from zero.
+LESSON: "${part.title}"
+This is a plain, practical how-to lesson. Do NOT write a story: no characters, no made-up scenes, no "imagine you are a coach", and no football comparisons. Talk to the reader directly and clearly, like a good teacher.
+Write it in this order, with a blank line between parts:
+1. Two or three sentences: what he will be able to do after this lesson and why it is useful.
+2. The line "Steps:" and then these numbered steps. Keep every button name exactly as written (they match Riverside's real buttons). You may add one short sentence of explanation after a step, but never rename a button, add a step, or say a button is somewhere else.
+${part.steps.map((x,i)=>`${i+1}. ${x}`).join('\n')}
+3. The line "Tips:" and then these tips, each as its own short paragraph:
+${part.tips.map(x=>'- '+x).join('\n')}
+4. The line "Today's mission:" and then: ${part.make}${part.topic?` Topic: ${part.topic}`:''}
+The reader will be asked these exact questions afterwards, so the text must state each answer plainly: ${part.check.map(c=>`"${c.q}" (answer: ${c.answer})`).join('; ')}.
+Explain any new word in a few words the first time it appears.
+${readingSpec(level,p)}
+- Sentences: ${p.sentenceComplexity}
+Length: about ${ser.words} words. Plain text only: no title line, no markdown, no bold.`;
+}
 function buildMissionTextPrompt(p,ser,part,idx,level,prevTitle){
+  if(ser.howto)return buildHowToPrompt(p,ser,part,idx,level);
   const art=ser.kind==='art';
   return`${art?`Write part ${idx+1} of 10 of a story series for ${p.name}, age ${p.age}.`:`Write article ${idx+1} of 10 in a series called "${ser.title}" for ${p.name}, age ${p.age}.`}
 SERIES: ${ser.world}
@@ -2851,12 +2928,16 @@ ${text}
 ---
 Return ONLY JSON: {"questions":[{"q":"...","answer":"...","skill":"${ser.kind==='art'?'setting':'info_explicit'}"},{"q":"...","answer":"...","skill":"cause_effect"}]}`;
 }
-async function gradeMissionAnswer(q,answer,userAnswer,text){
-  const raw=await callClaude([{role:'user',content:`A child typed an answer from memory. Decide if it shows they understood.
+async function gradeMissionAnswer(qo,userAnswer,text){
+  const q=qo.q,answer=qo.answer,norm=x=>' '+String(x).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ')+' ';
+  // Fixed questions list key words: any of them in the answer means it is right.
+  const ua=norm(userAnswer);
+  if((qo.accept||[]).some(a=>a.trim()&&ua.includes(a.startsWith(' ')?' '+a.trim()+' ':a.toLowerCase())))return{correct:true,feedback:`Yes! ${answer}.`};
+  const raw=await callClaude([{role:'user',content:`A child typed an answer from memory. Decide if it contains the key fact.
 QUESTION: ${q}
 CORRECT ANSWER: ${answer}
 CHILD'S ANSWER: ${userAnswer}
-${text?`TEXT IT CAME FROM:\n---\n${text}\n---\n`:''}Be fair: spelling mistakes, short answers and other wording are fine if the meaning matches. A vague answer that could fit anything, or a wrong detail, is not correct.
+${text?`TEXT IT CAME FROM:\n---\n${text}\n---\n`:''}Mark it correct if it contains the key fact of the correct answer, even with spelling mistakes, extra words, missing words or different wording. Do not judge opinions, style or completeness beyond the key fact. When in doubt, mark it correct. Only mark it wrong if the key fact is missing or a wrong fact is given.
 Return ONLY JSON: {"correct":true|false,"feedback":"one short friendly sentence"}`}],'You grade children\'s short answers. Return only valid JSON.',600);
   const r=parseJsonLoose(raw);
   if(!r||typeof r.correct!=='boolean')throw new Error('Could not check that answer. Tap Check again.');
@@ -2872,14 +2953,14 @@ async function startMission(extra){
   setState({screen:'mission-loading',loadingMsg:ser.kind==='art'?`Writing Part ${idx+1}: ${part.title}…`:`Writing article ${idx+1}: ${part.title}…`,error:null,pageKey:null,pageIdx:0,checkpoint:null,checkpointShow:false,checkpointDone:false,checkpointMsg:null});
   try{
     const prev=idx>0?ser.parts[idx-1].title:null;
-    const draft=await callClaude([{role:'user',content:buildMissionTextPrompt(p,ser,part,idx,st.readingLevel,prev)}],ser.kind==='art'?'You are a skilled children\'s fiction writer.':'You are a skilled sports and media writer for young readers.',6000,STORY_THINK);
+    const draft=await callClaude([{role:'user',content:buildMissionTextPrompt(p,ser,part,idx,st.readingLevel,prev)}],ser.kind==='art'?'You are a skilled children\'s fiction writer.':'You write clear, practical how-to lessons for kids.',6000,STORY_THINK);
     setState({loadingMsg:'Checking it over…'});
     const text=(await proofread(draft.trim())).trim();
     setState({loadingMsg:'Getting your questions ready…'});
-    let qs=null;
+    let qs=part.check?part.check.map(c=>({...c,skill:'info_explicit'})):null;
     for(let i=0;i<2&&!qs;i++){const r=parseJsonLoose(await callClaude([{role:'user',content:buildMissionQuestionsPrompt(text,part,ser)}],'You write reading questions for children. Return only valid JSON.',1500));if(r&&Array.isArray(r.questions)&&r.questions.length>=2&&r.questions.every(q=>q.q&&q.answer))qs=r.questions.slice(0,2);}
     if(!qs)throw new Error('Could not write the questions. Please try again.');
-    S.mission={...S.mission,text,words:text.split(/\s+/).filter(Boolean).length,qs:qs.map(q=>({q:q.q,answer:q.answer,skill:q.skill||null})),tries:[0,0]};
+    S.mission={...S.mission,text,words:text.split(/\s+/).filter(Boolean).length,qs:qs.map(q=>({q:q.q,answer:q.answer,accept:q.accept||null,skill:q.skill||null})),tries:[0,0]};
     const w=S.mission.warmup.length>0;
     setMission(w?{}:{readStartedAt:Date.now()},w?'mission-warmup':'mission-read');
   }catch(err){S.mission=null;clearMissionDraft(p);setState({screen:'home',error:`Mission failed: ${err.message}`});}
@@ -2889,7 +2970,7 @@ function missionHdr(sub){const m=S.mission||{},ser=missionSeries(S.activeProfile
 function missionStepDots(n){return`<div class="text-xs text-muted mb10">${['Read','Check','Make','Show'].map((s,i)=>i===n?`<strong style="color:var(--text)">${s}</strong>`:s).join(' → ')}</div>`;}
 function missionAnswerCard(q,idPrefix,msg,showAnswer){
   const m=S.mission;
-  return`<div class="card"><div class="bold mb12">${eh(q.q)}</div>${showAnswer?`<div class="answer-box mb10"><span class="text-muted">Answer: </span>${eh(q.answer)}</div><button class="btn btn-primary btn-full btn-lg" id="${idPrefix}NextBtn">Next →</button>`:`<input type="text" id="${idPrefix}Input" value="${ea(m.typed||'')}" placeholder="Type your answer" autocomplete="off"><button class="btn btn-primary btn-full btn-lg mt10" id="${idPrefix}CheckBtn" ${S.gradingLoading?'disabled':''}>${S.gradingLoading?'Checking…':'Check →'}</button>`}${msg?`<div class="${msg.ok?'answer-box':'error-box'} mt10">${eh(msg.text)}</div>`:''}${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}</div>`;
+  return`<div class="card"><div class="bold mb12">${eh(q.q)}</div>${showAnswer?`<div class="answer-box mb10"><span class="text-muted">Answer: </span>${eh(q.answer)}</div>${msg&&!msg.ok?`<button class="btn btn-secondary btn-full mb10" id="${idPrefix}DisputeBtn">My answer means the same thing</button>`:''}<button class="btn btn-primary btn-full btn-lg" id="${idPrefix}NextBtn">Next →</button>`:`<input type="text" id="${idPrefix}Input" value="${ea(m.typed||'')}" placeholder="Type your answer" autocomplete="off"><button class="btn btn-primary btn-full btn-lg mt10" id="${idPrefix}CheckBtn" ${S.gradingLoading?'disabled':''}>${S.gradingLoading?'Checking…':'Check →'}</button>`}${msg?`<div class="${msg.ok?'answer-box':'error-box'} mt10">${eh(msg.text)}</div>`:''}${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}</div>`;
 }
 function renderMissionLoading(){return renderLoading();}
 function renderMissionWarmup(){
@@ -2907,10 +2988,10 @@ function renderMissionCheck(){
 function renderMissionMake(){
   const m=S.mission,ser=missionSeries(S.activeProfile),part=ser.parts[m.part];
   clearInterval(S._makeT);S._makeT=setInterval(()=>{const el=document.getElementById('makeTimer');if(S.screen!=='mission-make'||!el){clearInterval(S._makeT);return;}el.innerHTML=makeTimerHtml();},30000);
-  const limits=ser.kind==='art'?`<li>A <b>64 × 64</b> canvas in Pixilart</li><li><b>6 colors</b> or fewer</li><li>At least <b>3 details the story described</b>, plus one character</li>`:`<li>Use ${eh(ser.tool)}. Stuck finding a button? Ask a parent.</li><li>Write your script first: <b>3 or more sentences</b></li><li>Use at least <b>one idea from the article</b></li>`;
-  return missionHdr('Make')+missionStepDots(2)+`<div class="card mb12"><h3 class="mb8">Your mission</h3><p class="mb10">${eh(part.make)}</p><ul class="rules-list" style="text-align:left;">${limits}</ul><p class="text-xs text-muted mt8">${ser.kind==='art'?'The details are NOT listed here on purpose. Remember them from the story, or look back below.':'Look back at the article below if you need it.'}</p></div>
+  const limits=ser.kind==='art'?`<li>A <b>64 × 64</b> canvas in Pixilart</li><li><b>6 colors</b> or fewer</li><li>At least <b>3 details the story described</b>, plus one character</li>`:`${part.topic?`<li><b>Talk about:</b> ${eh(part.topic)}</li>`:''}<li>Follow the steps from the lesson (look back below).</li><li>A button isn't where the lesson says? Tap <b>Ask for help</b> and add a screenshot.</li>`;
+  return missionHdr('Make')+missionStepDots(2)+`<div class="card mb12"><h3 class="mb8">Your mission</h3><p class="mb10">${eh(part.make)}</p><ul class="rules-list" style="text-align:left;">${limits}</ul><p class="text-xs text-muted mt8">${ser.kind==='art'?'The details are NOT listed here on purpose. Remember them from the story, or look back below.':'Keep the steps open below while you work.'}</p></div>
   <div class="card card-sm mb12" style="text-align:center;" id="makeTimer">${makeTimerHtml()}</div>
-  <details class="mb12"><summary class="history-story-toggle">📖 Look back at the ${ser.kind==='art'?'story':'article'}</summary><div class="history-story">${eh(m.text)}</div></details>
+  <details class="mb12"><summary class="history-story-toggle">📖 Look back at the ${ser.kind==='art'?'story':'lesson'}</summary><div class="history-story">${eh(m.text)}</div></details>
   <button class="btn btn-primary btn-full btn-lg" id="missionMadeBtn">I'm ready to hand it in →</button>`+renderMissionHelp('make');
 }
 function makeTimerHtml(){const m=S.mission||{},mins=Math.floor((Date.now()-(m.makeStartedAt||Date.now()))/60000);return mins>=MISSION_AIM_MIN?`<strong>⏰ Time's up! Hand in what you have.</strong><div class="text-xs text-muted mt4">It doesn't have to be finished. You can keep improving it in the next part.</div>`:`⏱ ${mins} min so far · aim for about ${MISSION_AIM_MIN}`;}
@@ -2921,16 +3002,16 @@ function renderMissionShow(){
   <label>${art?'Upload your picture (export a PNG from Pixilart, or take a screenshot)':'Upload a screenshot of your edit (optional but worth bonus stars)'}</label>
   <input type="file" id="missionFile" accept="image/*">${img}
   ${art?`<label class="mt12">Tell us about your picture. Which details from the story did you put in, and where are they?</label><textarea id="missionAbout" rows="4" placeholder="The purple and gold sand is at the bottom…">${eh(m.about||'')}</textarea>`
-  :`<label class="mt12">Paste or type your script (3 or more sentences)</label><textarea id="missionScript" rows="5">${eh(m.script||'')}</textarea>
-  <label class="mt12">Which idea from the article did you use, and why does it work?</label><textarea id="missionAbout" rows="3">${eh(m.about||'')}</textarea>
-  <label class="mt12">Riverside recording name (if you used Riverside)</label><input type="text" id="missionRec" value="${ea(m.recording||'')}" autocomplete="off">`}
+  :`<label class="mt12">What did you do? Tick everything you finished.</label>${(ser.parts[m.part].done||[]).map((d,i)=>`<label style="display:flex;gap:8px;align-items:center;font-weight:normal;"><input type="checkbox" class="missionDone" data-i="${i}" ${(m.doneList||[]).includes(i)?'checked':''} style="width:auto;"> ${eh(d)}</label>`).join('')}
+  <label class="mt12">Riverside project or recording name</label><input type="text" id="missionRec" value="${ea(m.recording||'')}" autocomplete="off">
+  <label class="mt12">Anything confusing or hard? (optional)</label><textarea id="missionAbout" rows="2">${eh(m.about||'')}</textarea>`}
   ${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}
   <button class="btn btn-primary btn-full btn-lg mt12" id="missionHandInBtn">Hand it in →</button></div>`+renderMissionHelp('show');
 }
 // ─── Mission help: the child can ask Claude when stuck or confused ───────────
 const MISSION_TOOL_NOTES={
   art:'Pixilart (pixilart.com) is a free pixel-art website. A new drawing starts with a "New" or "Create" choice where you set the canvas size (64 × 64). Usual tools: pencil, eraser, fill bucket, color picker, zoom, undo. Finished art is usually saved with a Download or Export option as a PNG file. On a Chromebook a screenshot is Ctrl + Show windows (the key with boxes), or Ctrl + Shift + Show windows for part of the screen; screenshots go to the Downloads folder.',
-  video:'Riverside (riverside.fm) records video in the web browser. You go into a studio, pick your camera and microphone, check you can see and hear yourself, press record, and stop. The recording then uploads, and the page should stay open until the upload finishes. Recordings open in an editor that shows a transcript (a typed copy of what was said); deleting words there cuts them from the video. The editor can also add captions and text. Exact button names change, so describe what to look for, not exact menu paths.',
+  video:'Riverside (riverside.com). Steps from Riverside\'s Help Center: To record: go to the studio, click Home in the left sidebar, click Record at the top, type your name under "Let\'s check your devices", pick camera, microphone and speaker in the menus (first time: Request Camera Permissions, then Allow), say if you wear headphones, check the preview on the left, click Join Studio, then Record at the bottom of the studio and Stop when done. A chat panel shows upload progress; keep the page open until it finishes; each take has a card with Open project. Each Record and Stop makes a new take. To edit: open the project, click Recordings in the top menu, then Edit under a recording. Cut: highlight words in the transcript and click Delete (they turn gray with a strikethrough; click them to restore). Fix a word: select it, click Correct (or press C), type, click Correct or Correct all. Captions: click Captions in the editor toolbar, pick a style preset, click the caption text to change font, size and colors, drag to move. Export: Export in the top right of the editor, Export, choose Video, pick Video quality, Export video; it arrives by email and in the project\'s Exports tab. Remove pauses is an AI tool in the editor (exact place not confirmed). If you are not sure where something is, say so and suggest a screenshot or asking a parent.',
 };
 function renderMissionHelp(step){
   const m=S.mission||{},h=(m.help||[]).filter(x=>x.step===step);
@@ -2970,7 +3051,7 @@ function renderMissionDone(){
   const next=ser.parts[m.part+1],canMore=!!next&&m.saved&&missionsToday(st)<2;
   return`<div class="card text-center" style="padding:28px 20px;"><h2 class="mb8">Mission complete! ${'⭐'.repeat(r.stars||1)}</h2><div class="pts-earned">+${m.points} points</div>
   ${r.feedback?`<p class="mt12" style="text-align:left;">${eh(r.feedback)}</p>`:''}
-  ${(r.detailsFound||[]).length?`<p class="text-sm text-muted mt8" style="text-align:left;">Story details spotted: ${eh(r.detailsFound.join(', '))}</p>`:''}
+  ${(r.detailsFound||[]).length?`<p class="text-sm text-muted mt8" style="text-align:left;">${(missionSeries(S.activeProfile)||{}).howto?'Steps done':'Story details spotted'}: ${eh(r.detailsFound.join(', '))}</p>`:''}
   <div class="mt16">${canMore?`<button class="btn btn-warning btn-lg btn-full mb8" id="missionMoreBtn">Keep going → Part ${m.part+2}: ${eh(next.title)}</button>`:next?`<p class="text-sm text-muted mb8">Part ${m.part+2} unlocks tomorrow.</p>`:`<p class="text-sm mb8">🏁 You finished the whole series!</p>`}
   <button class="btn btn-primary btn-lg btn-full" id="missionHomeBtn" ${m.saved?'':'disabled'}>${m.saved?'✓ Saved — Done':'Saving…'}</button></div></div>`;
 }
@@ -2990,9 +3071,9 @@ async function handleMissionAnswer(kind){
   const ua=val(isW?'mwInput':'mcInput').trim();if(!ua){alert('Type an answer first!');return;}
   S.gradingLoading=true;S.mission.typed=ua;setState({error:null});
   let r;
-  try{r=await gradeMissionAnswer(q.q,q.answer,ua,isW?null:m.text);}
+  try{r=await gradeMissionAnswer(q,ua,isW?null:m.text);}
   catch(e){S.gradingLoading=false;setState({error:e.message});return;}
-  S.gradingLoading=false;S.mission.typed='';
+  S.gradingLoading=false;S.mission.typed='';S.mission.lastUa=ua;
   if(isW){
     const wres=[...(m.wres||[]),{q:q.q,correct:r.correct,userAnswer:ua}];
     setMission({wres,points:m.points+(r.correct?5:0),wmsg:{ok:r.correct,text:r.correct?`✓ ${r.feedback} (+5)`:`Not quite. ${r.feedback}`},wshow:true});
@@ -3000,12 +3081,23 @@ async function handleMissionAnswer(kind){
     const tries=[...m.tries];tries[m.ci]++;
     if(r.correct){
       const pts=tries[m.ci]===1?10:5;
-      setMission({tries,points:m.points+pts,check:[...m.check,{q:q.q,answer:q.answer,skill:q.skill,userAnswer:ua,correct:true,tries:tries[m.ci]}],cmsg:{ok:true,text:`✓ ${r.feedback} (+${pts})`},cshow:true});
+      setMission({tries,points:m.points+pts,check:[...m.check,{q:q.q,answer:q.answer,accept:q.accept||null,skill:q.skill,userAnswer:ua,correct:true,tries:tries[m.ci]}],cmsg:{ok:true,text:`✓ ${r.feedback} (+${pts})`},cshow:true});
     }else if(tries[m.ci]<2){
       setMission({tries,cmsg:{ok:false,text:`Not quite. ${r.feedback} Look back at the text and try once more.`}});
     }else{
-      setMission({tries,check:[...m.check,{q:q.q,answer:q.answer,skill:q.skill,userAnswer:ua,correct:false,tries:2}],cmsg:{ok:false,text:'Here is the answer. Read it, then keep going.'},cshow:true});
+      setMission({tries,check:[...m.check,{q:q.q,answer:q.answer,accept:q.accept||null,skill:q.skill,userAnswer:ua,correct:false,tries:2}],cmsg:{ok:false,text:'Here is the answer. Read it, then keep going.'},cshow:true});
     }
+  }
+}
+function handleMissionDispute(kind){
+  const m=S.mission;
+  if(kind==='w'){
+    const wres=[...(m.wres||[])],last=wres[wres.length-1];if(!last||last.correct)return;
+    wres[wres.length-1]={...last,correct:true,disputed:true};
+    setMission({wres,points:m.points+5,wmsg:{ok:true,text:'OK, counted as right (+5). A parent will see this one.'}});
+  }else{
+    const q=m.qs[m.ci],check=m.check.filter(c=>c.q!==q.q);
+    setMission({check:[...check,{q:q.q,answer:q.answer,accept:q.accept||null,skill:q.skill,userAnswer:m.lastUa||'',correct:true,disputed:true,tries:m.tries[m.ci]}],points:m.points+5,cmsg:{ok:true,text:'OK, counted as right (+5). A parent will see this one.'},cshow:true});
   }
 }
 function handleMissionNext(kind){
@@ -3035,7 +3127,21 @@ function prepMissionImage(file){
     img.src=url;
   });
 }
+function buildHowToReviewPrompt(p,part,m){
+  const done=(part.done||[]).map((d,i)=>`${(m.doneList||[]).includes(i)?'[x]':'[ ]'} ${d}`).join('\n');
+  return`${p.name} (age ${p.age}) just did a Riverside how-to lesson: "${part.title}".
+HIS TASK: ${part.make}
+THE STEPS HE WAS TAUGHT:
+${part.steps.map((x,i)=>`${i+1}. ${x}`).join('\n')}
+WHAT HE TICKED AS DONE:
+${done}
+RECORDING NAME: ${m.recording||'(none)'}
+${m.about?`WHAT HE FOUND HARD: ${m.about}\n`:''}${m.image?'He attached a screenshot (the image). Say briefly what it shows, if it shows a step done.':'No screenshot.'}
+Write feedback in 2 short sentences: one specific thing he got done, then one concrete tip for next time (if he found something hard, answer that). Plain and friendly, no gushing, no grading of ideas or opinions.
+Return ONLY JSON: {"feedback":"..."}`;
+}
 function buildMissionReviewPrompt(p,ser,part,m){
+  if(ser.howto)return buildHowToReviewPrompt(p,part,m);
   const art=ser.kind==='art';
   return`${p.name} (age ${p.age}) just finished a mission. He read ${art?'a story part':'an article'}, then ${art?'drew the place in pixel art (a tiny 64 × 64 canvas, so shapes are rough)':'made a short video'}.
 MISSION: ${part.make}
@@ -3052,18 +3158,21 @@ Return ONLY JSON: {"stars":1|2|3,"detailsFound":["short names of ${art?'story de
 }
 async function handleMissionHandIn(){
   const p=S.activeProfile,ser=missionSeries(p),m=S.mission,part=ser.parts[m.part],art=ser.kind==='art';
-  m.about=val('missionAbout').trim();if(!art){m.script=val('missionScript').trim();m.recording=val('missionRec').trim();}
+  m.about=val('missionAbout').trim();if(!art){m.recording=val('missionRec').trim();m.doneList=[...document.querySelectorAll('.missionDone')].filter(x=>x.checked).map(x=>+x.dataset.i);}
   if(art&&!m.image){setState({error:'Upload your picture first.'});return;}
-  if(!art&&m.script.split(/[.!?]+/).filter(s=>s.trim().length>3).length<3){setState({error:'Your script needs at least 3 sentences.'});return;}
-  if(m.about.length<15){setState({error:'Tell us a little more in the box about your work.'});return;}
+  if(!art&&!(m.doneList||[]).length){setState({error:'Tick what you finished first.'});return;}
+  if(!art&&!m.recording&&!m.image){setState({error:'Type your Riverside recording name, or upload a screenshot.'});return;}
+  if(art&&m.about.length<15){setState({error:'Tell us a little more in the box about your work.'});return;}
   m.makeMins=Math.round((Date.now()-(m.makeStartedAt||Date.now()))/6000)/10;
   setMission({},'mission-grading');
   try{
     const content=[...(m.image?[{type:'image',source:{type:'base64',media_type:m.image.mediaType,data:m.image.dataUrl.split(',')[1]}}]:[]),{type:'text',text:buildMissionReviewPrompt(p,ser,part,m)}];
     const r=parseJsonLoose(await callClaude([{role:'user',content}],'You review children\'s creative work kindly and honestly. Return only valid JSON.',1200));
-    if(!r||!r.stars)throw new Error('Could not review it. Tap Hand it in again.');
-    const stars=Math.max(1,Math.min(3,Math.round(r.stars)));
-    S.mission={...S.mission,review:{stars,detailsFound:Array.isArray(r.detailsFound)?r.detailsFound.slice(0,6):[],feedback:String(r.feedback||'')},points:m.points+10+stars*5};
+    if(!r||(!r.stars&&!ser.howto)||(ser.howto&&!r.feedback))throw new Error('Could not review it. Tap Hand it in again.');
+    // How-to: stars count the steps he ticked (all = 3, at least half = 2).
+    const nDone=(m.doneList||[]).length,nAll=(part.done||[]).length||1;
+    const stars=ser.howto?(nDone>=nAll?3:nDone*2>=nAll?2:1):Math.max(1,Math.min(3,Math.round(r.stars)));
+    S.mission={...S.mission,review:{stars,detailsFound:ser.howto?(part.done||[]).filter((d,i)=>(m.doneList||[]).includes(i)):Array.isArray(r.detailsFound)?r.detailsFound.slice(0,6):[],feedback:String(r.feedback||'')},points:m.points+10+stars*5};
     setMission({},'mission-done');
     saveMission();
   }catch(e){setState({screen:'mission-show',error:e.message});}
@@ -3079,7 +3188,7 @@ async function saveMission(){
   const entry={date:todayStr,at:Date.now(),series:m.series,part:m.part,title:m.title,extra:!!m.extra,appVersion:APP_VERSION,
     words:m.words,readSecs:m.readSecs??null,warmup:m.wres||[],check:m.check,makeMins:m.makeMins??null,
     stars:(m.review||{}).stars||null,detailsFound:(m.review||{}).detailsFound||[],feedback:(m.review||{}).feedback||'',
-    about:m.about||'',script:m.script||null,recording:m.recording||null,hasImage:!!m.image,points:m.points,
+    about:m.about||'',script:m.script||null,recording:m.recording||null,doneList:m.doneList||null,hasImage:!!m.image,points:m.points,
     help:(m.help||[]).map(({step,q,a,img})=>({step,q,a,img})),
     focusLeaves:S.focusLeaves||0,focusAwaySecs:Math.round((S.focusAwayMs||0)/1000),text:m.text};
   const ns={...st,points:(st.points||0)+m.points,missionLog:[...(st.missionLog||[]),entry].slice(-60),
@@ -3105,10 +3214,13 @@ function bindMissionEvents(){
   on('mcCheckBtn','click',()=>handleMissionAnswer('c'));
   ['mwInput','mcInput'].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('keydown',e=>{if(e.key==='Enter')handleMissionAnswer(id==='mwInput'?'w':'c');});if(!S.gradingLoading&&!(S.mission&&S.mission.helpOpen))setTimeout(()=>el.focus(),0);}});
   on('mwNextBtn','click',()=>handleMissionNext('w'));
+  on('mwDisputeBtn','click',()=>handleMissionDispute('w'));
+  on('mcDisputeBtn','click',()=>handleMissionDispute('c'));
   on('mcNextBtn','click',()=>handleMissionNext('c'));
   on('missionReadDoneBtn','click',()=>{const m=S.mission;setMission({readSecs:Math.round((Date.now()-(m.readStartedAt||Date.now()))/1000),ci:0,cmsg:null,cshow:false},'mission-check');});
   on('missionMadeBtn','click',()=>setMission({},'mission-show'));
   [['missionAbout','about'],['missionScript','script'],['missionRec','recording']].forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{S.mission[k]=el.value;saveMissionDraft();});});
+  document.querySelectorAll('.missionDone').forEach(el=>el.addEventListener('change',()=>{S.mission.doneList=[...document.querySelectorAll('.missionDone')].filter(x=>x.checked).map(x=>+x.dataset.i);saveMissionDraft();}));
   on('missionFile','change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{S.mission.image=await prepMissionImage(f);setState({error:null});}catch(err){setState({error:err.message});}});
   on('missionHandInBtn','click',e=>{e.currentTarget.disabled=true;handleMissionHandIn();});
   on('missionMoreBtn','click',e=>{e.currentTarget.disabled=true;startMission(true);});
