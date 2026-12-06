@@ -395,7 +395,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-06d';
+const APP_VERSION='v2026-12-06e';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -2772,19 +2772,53 @@ window.addEventListener('pageshow',()=>{checkForUpdate();});
 // then hand it in and explain it. One part a day, plus at most one extra part
 // ("Keep going") that starts with its own new reading.
 const MISSION_SERIES={
-  valentino:{id:'pixel-zone-1',title:'Sonic and the Pixel Zone',kind:'art',tool:'Pixilart',words:450,
+  // Valentino: a short Sonic scene to read (the place he will draw), then
+  // practical Pixilart steps, each teaching one real tool. Tool names were
+  // read off pixilart.com/draw on Dec 6, 2026. The steps are added to the
+  // text word for word and become his on-screen checklist.
+  valentino:{id:'pixel-zone-1',title:'Sonic and the Pixel Zone',kind:'art',tool:'Pixilart',words:300,stepsAfter:true,
     world:'Sonic the Hedgehog and his friends Tails, Knuckles and Amy explore the Pixel Zone, a bright world built out of glowing pixel blocks. Dr. Eggman is flying his Scramble Drone around, glitching each place. In every part the friends visit one new place and fix one problem. Keep the characters friendly and true to themselves, with action, jokes and teamwork.',
     parts:[
-      {title:'Glitch Beach',details:['the sand is a checkerboard of purple and gold squares','the ocean waves are frozen in place as square blocks','a giant cracked gold ring floats above the water'],cause:'Eggman\'s Scramble Drone zaps the ocean, so the waves freeze into squares',make:'Draw Glitch Beach.'},
-      {title:'The Upside-Down Forest',details:['the trees hang down from the sky with their roots on top','a waterfall flows UP instead of down','red mushrooms as big as houses'],cause:'the drone flips a giant gravity switch, so the whole forest turns upside down',make:'Draw the Upside-Down Forest. Make it really look upside down.'},
-      {title:'The Ring Factory',details:['a conveyor belt carries rings across the room','red alarm lights flash on the ceiling','a tall glass tube is stuffed full of rings'],cause:'Sonic spin-dashes into the glass tube, so it cracks and rings pour across the floor',make:'Draw the Ring Factory at the moment the rings spill out.'},
-      {title:'Amy\'s Lantern Bridge',details:['a wooden rope bridge crosses a deep canyon','yellow lanterns shaped like stars hang along the ropes','one lantern in the very middle is blue'],cause:'Amy taps the blue lantern with her hammer, so every lantern lights up and shows the safe path',make:'Draw the Lantern Bridge at night with the lanterns glowing.'},
-      {title:'The Ice Loop',details:['a loop-de-loop made of ice','pine trees covered in square snowflakes','a big sign at the start line that says GO'],cause:'Eggman sprays slippery oil on the loop, so Sonic slides off it the first time',make:'Draw the Ice Loop. Show Sonic on it or flying off it.'},
-      {title:'Knuckles\' Crystal Cave',details:['green crystals glow on the cave walls','an underground river runs through the cave','a stone door has a fist carved into it'],cause:'Knuckles punches the carved fist, so the stone door slides open',make:'Draw the Crystal Cave with the stone door.'},
-      {title:'Bubble City',details:['houses sit inside giant bubbles under the sea','a coral tower that is pink and orange','a school of yellow fish shaped like arrows'],cause:'Sonic can\'t swim, so Tails builds bubble helmets for everyone',make:'Draw Bubble City under the sea.'},
-      {title:'The Sky Islands',details:['islands float in the sky, tied together by long green vines','a hot-air balloon with red and white stripes','a rainbow made of square blocks'],cause:'a strong wind blows the balloon off course, so the friends land on the wrong island',make:'Draw the Sky Islands with the balloon.'},
-      {title:'Eggman\'s Control Tower',details:['a tall metal tower with a red egg-shaped top','a giant screen showing a map of the Pixel Zone','robot guards shaped like cubes'],cause:'Tails unplugs the main cable, so every screen goes dark and the robots freeze',make:'Draw the Control Tower.'},
-      {title:'The Pixel Zone Restored',details:['fireworks shaped like rings fill the sky','the ocean waves move normally again','all four friends stand together on a hill'],cause:'the friends put the Master Pixel back, so every zone returns to normal',make:'Draw the big celebration. This is the finale, so make it your best one.'},
+      {title:'Glitch Beach',details:['the sand is a checkerboard of purple and gold squares','the ocean waves are frozen in place as square blocks','a giant cracked gold ring floats above the water'],cause:'Eggman\'s Scramble Drone zaps the ocean, so the waves freeze into squares',
+        steps:['Go to pixilart.com/draw.','Click File at the top, then New. Type 64 for Width and 64 for Height, and create the drawing.','Click the Pencil Tool (shortcut P) and draw a line across the middle: that is where the sand meets the sea.','Click the Bucket Tool (shortcut B). Pick a blue from the colors on the right and click the top half. Pick purple and click the bottom half.','With the Pencil Tool and gold, draw gold squares on the sand to make the checkerboard.','Draw the frozen square waves and the cracked gold ring above the water.','Made a mistake? Click Undo at the top.','Click Download at the top, then Download .PNG, to save your picture.'],
+        check:[{q:'What two colors was the sand at Glitch Beach?',answer:'Purple and gold',accept:['purple','gold']},{q:'Which tool fills a big area with one color in one click?',answer:'The Bucket Tool',accept:['bucket','fill']}],
+        make:'Draw Glitch Beach in Pixilart, following the steps.'},
+      {title:'The Upside-Down Forest',details:['the trees hang down from the sky with their roots on top','a waterfall flows UP instead of down','red mushrooms as big as houses'],cause:'the drone flips a giant gravity switch, so the whole forest turns upside down',
+        steps:['Go to pixilart.com/draw and make a new 64 × 64 drawing (File, then New).','Use the Bucket Tool to fill the background with a sky color.','Click the Line Tool (shortcut L). Click and drag from the top edge down to draw straight tree trunks hanging from the sky.','Use the Pencil Tool to add roots on top of the trees and leaves at the bottom.','Click the Circle Tool (shortcut C) and drag to make big red mushroom caps.','Draw the waterfall going UP.','Click Download, then Download .PNG.'],
+        check:[{q:'Which way did the waterfall flow?',answer:'Up',accept:['up']},{q:'Which tool draws a perfectly straight line?',answer:'The Line Tool',accept:['line']}],
+        make:'Draw the Upside-Down Forest in Pixilart, following the steps. Make it really look upside down.'},
+      {title:'The Ring Factory',details:['a conveyor belt carries rings across the room','red alarm lights flash on the ceiling','a tall glass tube is stuffed full of rings'],cause:'Sonic spin-dashes into the glass tube, so it cracks and rings pour across the floor',
+        steps:['Make a new 64 × 64 drawing (File, then New).','Click the Square Tool (shortcut Q) and drag to draw the conveyor belt and the tall glass tube.','Click the Circle Tool (shortcut C) and draw gold rings: some on the belt, lots in the tube, some spilling on the floor.','Click the Color Picker Tool (shortcut V), then click one of your gold rings. Now that exact gold is your color again.','Draw red alarm lights on the ceiling.','Click Download, then Download .PNG.'],
+        check:[{q:'What color were the alarm lights on the ceiling?',answer:'Red',accept:['red']},{q:'Which tool copies a color that is already in your picture?',answer:'The Color Picker Tool',accept:['picker','pick','eyedrop','dropper']}],
+        make:'Draw the Ring Factory at the moment the rings spill out, following the steps.'},
+      {title:'Amy\'s Lantern Bridge',details:['a wooden rope bridge crosses a deep canyon','yellow lanterns shaped like stars hang along the ropes','one lantern in the very middle is blue'],cause:'Amy taps the blue lantern with her hammer, so every lantern lights up and shows the safe path',
+        steps:['Make a new 64 × 64 drawing (File, then New).','Use the Bucket Tool to fill the sky with a dark night blue.','Draw the canyon walls and the brown rope bridge with the Pencil Tool and the Line Tool.','Draw small yellow star lanterns along the ropes, and one blue lantern in the middle.','Click the Lighten/Darken Tool (shortcut D) and click around each lantern to make it glow.','Click Download, then Download .PNG.'],
+        check:[{q:'What color was the lantern in the very middle?',answer:'Blue',accept:['blue']},{q:'Which tool makes colors lighter or darker?',answer:'The Lighten/Darken Tool',accept:['lighten','darken']}],
+        make:'Draw the Lantern Bridge at night with the lanterns glowing, following the steps.'},
+      {title:'The Ice Loop',details:['a loop-de-loop made of ice','pine trees covered in square snowflakes','a big sign at the start line that says GO'],cause:'Eggman sprays slippery oil on the loop, so Sonic slides off it the first time',
+        steps:['Make a new 64 × 64 drawing (File, then New).','Turn on Mirror X in the bar at the top. Now whatever you draw on one side is copied on the other side.','With Mirror X on, use the Circle Tool to draw the ice loop in the middle, so both sides match.','Turn Mirror X off. Draw pine trees with square snowflakes.','Draw the GO sign at the start line, and Sonic on the loop or flying off it.','Click Download, then Download .PNG.'],
+        check:[{q:'What did the sign at the start line say?',answer:'GO',accept:['go']},{q:'What does Mirror X do?',answer:'It copies what you draw onto the other side',accept:['other side','copies','copy','both sides','same on','mirror']}],
+        make:'Draw the Ice Loop with Mirror X, following the steps.'},
+      {title:'Knuckles\' Crystal Cave',details:['green crystals glow on the cave walls','an underground river runs through the cave','a stone door has a fist carved into it'],cause:'Knuckles punches the carved fist, so the stone door slides open',
+        steps:['Make a new 64 × 64 drawing (File, then New).','Use the Bucket Tool to fill the cave with dark gray.','Click the Dithering Tool (shortcut K). It paints a checker pattern of your two colors. Use it on the cave walls to make rocky texture.','Draw the green crystals, then use the Lighten/Darken Tool to make them glow.','Draw the underground river and the stone door with a fist on it.','Click Download, then Download .PNG.'],
+        check:[{q:'What was carved on the stone door?',answer:'A fist',accept:['fist','hand']},{q:'Which tool paints a checker pattern of two colors?',answer:'The Dithering Tool',accept:['dither']}],
+        make:'Draw the Crystal Cave with the stone door, following the steps.'},
+      {title:'Bubble City',details:['houses sit inside giant bubbles under the sea','a coral tower that is pink and orange','a school of yellow fish shaped like arrows'],cause:'Sonic can\'t swim, so Tails builds bubble helmets for everyone',
+        steps:['Make a new 64 × 64 drawing (File, then New).','Fill the sea with blue and draw the houses, the pink and orange coral tower and the yellow arrow fish.','In the Layers panel on the right, click the + button to add a new layer. A layer is like a clear sheet on top of your drawing.','On the new layer, use the Circle Tool to draw the bubbles around the houses.','Click the eye next to the layer to hide and show your bubbles. The drawing underneath is safe.','Click Download, then Download .PNG.'],
+        check:[{q:'What two colors was the coral tower?',answer:'Pink and orange',accept:['pink','orange']},{q:'A new layer is like what?',answer:'A clear sheet on top of your drawing',accept:['clear','sheet','top']}],
+        make:'Draw Bubble City under the sea, with the bubbles on their own layer.'},
+      {title:'The Sky Islands',details:['islands float in the sky, tied together by long green vines','a hot-air balloon with red and white stripes','a rainbow made of square blocks'],cause:'a strong wind blows the balloon off course, so the friends land on the wrong island',
+        steps:['Make a new 64 × 64 drawing (File, then New).','Draw two or three floating islands and the green vines between them.','Draw the hot-air balloon with red and white stripes.','Click the Select Tool (shortcut S) and drag a box around the balloon.','Click the Move Tool (shortcut M) and drag the balloon to a better spot.','Add the block rainbow, then click Download, then Download .PNG.'],
+        check:[{q:'What colors were the stripes on the balloon?',answer:'Red and white',accept:['red','white']},{q:'Which tool lets you slide part of your drawing to a new spot?',answer:'The Move Tool',accept:['move']}],
+        make:'Draw the Sky Islands with the balloon, and move the balloon with the Select and Move tools.'},
+      {title:'Eggman\'s Control Tower',details:['a tall metal tower with a red egg-shaped top','a giant screen showing a map of the Pixel Zone','robot guards shaped like cubes'],cause:'Tails unplugs the main cable, so every screen goes dark and the robots freeze',
+        steps:['Make a new 64 × 64 drawing (File, then New).','Click the Gradient Tool and drag from the top of the canvas to the bottom to make a sky that fades from one color to another.','Use the Square Tool for the gray tower and the giant screen, and the Circle Tool for the red egg-shaped top.','Draw the map on the screen and the cube robot guards.','Click Download, then Download .PNG.'],
+        check:[{q:'What shape were the robot guards?',answer:'Cubes',accept:['cube','square','box','block']},{q:'Which tool fades one color into another?',answer:'The Gradient Tool',accept:['gradient']}],
+        make:'Draw the Control Tower with a gradient sky, following the steps.'},
+      {title:'The Pixel Zone Restored',details:['fireworks shaped like rings fill the sky','the ocean waves move normally again','all four friends stand together on a hill'],cause:'the friends put the Master Pixel back, so every zone returns to normal',
+        steps:['Make a new 64 × 64 drawing (File, then New).','Use the Gradient Tool or the Bucket Tool for the night sky.','Use the Circle Tool and the Lighten/Darken Tool for ring-shaped fireworks.','Draw the hill and all four friends: Sonic, Tails, Knuckles and Amy.','Use at least 3 tools you learned in this series.','Click Download, then Download .PNG.'],
+        check:[{q:'What shape were the fireworks?',answer:'Rings',accept:['ring','circle']},{q:'How do you save your picture to the computer?',answer:'Click Download, then Download .PNG',accept:['download','png']}],
+        make:'Draw the big celebration. This is the finale, so make it your best one.'},
     ]},
   // Gio: plain how-to lessons for Riverside, from zero. No story. Steps and
   // button names come from Riverside's Help Center (read Dec 6, 2026); the
@@ -2912,7 +2946,7 @@ THIS ${art?'PART':'ARTICLE'}: "${part.title}"
 ${art?`The reader will draw this place in pixel art afterwards, so describe it so it can be pictured. Each of these details must appear plainly in its own sentence, spread through the middle of the story (not all in the first paragraph):`:`The article must clearly explain each of these ideas, each in its own paragraph, with an example:`}
 ${part.details.map(d=>'- '+d).join('\n')}
 Cause and effect that must be stated clearly: ${part.cause}.
-${art?'End with a small hook that makes the reader want the next part.':`End with one short paragraph called "Your turn" that connects the ideas to making a video. Do not give step-by-step menu instructions for any app.`}
+${art&&part.check?`The reader will be asked: "${part.check[0].q}" (answer: ${part.check[0].answer}), so state that plainly. Do not explain how to use any drawing app: the steps are added after the story.\n`:''}${art?'End with a small hook that makes the reader want the next part.':`End with one short paragraph called "Your turn" that connects the ideas to making a video. Do not give step-by-step menu instructions for any app.`}
 ${readingSpec(level,p)}
 - Sentences: ${p.sentenceComplexity}
 Length: about ${ser.words} words. Use short paragraphs separated by blank lines. Plain text only: no title line, no headings, no markdown.`;
@@ -2955,7 +2989,8 @@ async function startMission(extra){
     const prev=idx>0?ser.parts[idx-1].title:null;
     const draft=await callClaude([{role:'user',content:buildMissionTextPrompt(p,ser,part,idx,st.readingLevel,prev)}],ser.kind==='art'?'You are a skilled children\'s fiction writer.':'You write clear, practical how-to lessons for kids.',6000,STORY_THINK);
     setState({loadingMsg:'Checking it over…'});
-    const text=(await proofread(draft.trim())).trim();
+    let text=(await proofread(draft.trim())).trim();
+    if(ser.stepsAfter)text+=`\n\nHow to make it in ${ser.tool}:\n${part.steps.map((x,i)=>`${i+1}. ${x}`).join('\n')}`;
     setState({loadingMsg:'Getting your questions ready…'});
     let qs=part.check?part.check.map(c=>({...c,skill:'info_explicit'})):null;
     for(let i=0;i<2&&!qs;i++){const r=parseJsonLoose(await callClaude([{role:'user',content:buildMissionQuestionsPrompt(text,part,ser)}],'You write reading questions for children. Return only valid JSON.',1500));if(r&&Array.isArray(r.questions)&&r.questions.length>=2&&r.questions.every(q=>q.q&&q.answer))qs=r.questions.slice(0,2);}
@@ -2967,7 +3002,7 @@ async function startMission(extra){
 }
 
 function missionHdr(sub){const m=S.mission||{},ser=missionSeries(S.activeProfile)||{};return`<div class="session-hdr"><div><h2>${ser.kind==='video'?'🎬':'🎨'} ${eh(m.title||'')}</h2><span class="tag tag-accent">${eh(ser.title||'')} · Part ${(m.part||0)+1} of ${(ser.parts||[]).length}</span>${m.extra?' <span class="tag tag-success">Bonus part</span>':''}</div><div class="text-muted text-sm">${sub}</div></div>`;}
-function missionStepDots(n){return`<div class="text-xs text-muted mb10">${['Read','Check','Make','Show'].map((s,i)=>i===n?`<strong style="color:var(--text)">${s}</strong>`:s).join(' → ')}</div>`;}
+function missionStepDots(n){return`<div class="text-xs text-muted mb10">${['Read','Check','Make'].map((s,i)=>i===n?`<strong style="color:var(--text)">${s}</strong>`:s).join(' → ')}</div>`;}
 function missionAnswerCard(q,idPrefix,msg,showAnswer){
   const m=S.mission;
   return`<div class="card"><div class="bold mb12">${eh(q.q)}</div>${showAnswer?`<div class="answer-box mb10"><span class="text-muted">Answer: </span>${eh(q.answer)}</div>${msg&&!msg.ok?`<button class="btn btn-secondary btn-full mb10" id="${idPrefix}DisputeBtn">My answer means the same thing</button>`:''}<button class="btn btn-primary btn-full btn-lg" id="${idPrefix}NextBtn">Next →</button>`:`<input type="text" id="${idPrefix}Input" value="${ea(m.typed||'')}" placeholder="Type your answer" autocomplete="off"><button class="btn btn-primary btn-full btn-lg mt10" id="${idPrefix}CheckBtn" ${S.gradingLoading?'disabled':''}>${S.gradingLoading?'Checking…':'Check →'}</button>`}${msg?`<div class="${msg.ok?'answer-box':'error-box'} mt10">${eh(msg.text)}</div>`:''}${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}</div>`;
@@ -2985,14 +3020,24 @@ function renderMissionCheck(){
   const m=S.mission,q=m.qs[m.ci];
   return missionHdr(`Question ${m.ci+1} of 2`)+missionStepDots(1)+(m.cmsg&&!m.cmsg.ok&&!m.cshow?`<details class="mb10" open><summary class="history-story-toggle">📖 Look back at the text</summary><div class="history-story">${eh(m.text)}</div></details>`:'')+missionAnswerCard(q,'mc',m.cmsg,m.cshow)+renderMissionHelp('check');
 }
+function missionChecklist(ser,part){return part.done||part.steps||[];}
 function renderMissionMake(){
-  const m=S.mission,ser=missionSeries(S.activeProfile),part=ser.parts[m.part];
+  const m=S.mission,ser=missionSeries(S.activeProfile),part=ser.parts[m.part],list=missionChecklist(ser,part),done=m.doneList||[],all=done.length>=list.length;
   clearInterval(S._makeT);S._makeT=setInterval(()=>{const el=document.getElementById('makeTimer');if(S.screen!=='mission-make'||!el){clearInterval(S._makeT);return;}el.innerHTML=makeTimerHtml();},30000);
-  const limits=ser.kind==='art'?`<li>A <b>64 × 64</b> canvas in Pixilart</li><li><b>6 colors</b> or fewer</li><li>At least <b>3 details the story described</b>, plus one character</li>`:`${part.topic?`<li><b>Talk about:</b> ${eh(part.topic)}</li>`:''}<li>Follow the steps from the lesson (look back below).</li><li>A button isn't where the lesson says? Tap <b>Ask for help</b> and add a screenshot.</li>`;
-  return missionHdr('Make')+missionStepDots(2)+`<div class="card mb12"><h3 class="mb8">Your mission</h3><p class="mb10">${eh(part.make)}</p><ul class="rules-list" style="text-align:left;">${limits}</ul><p class="text-xs text-muted mt8">${ser.kind==='art'?'The details are NOT listed here on purpose. Remember them from the story, or look back below.':'Keep the steps open below while you work.'}</p></div>
+  return missionHdr('Make')+missionStepDots(2)+`<div class="card mb12"><h3 class="mb8">Your mission</h3><p class="mb10">${eh(part.make)}</p>${part.topic?`<p class="mb10"><b>Talk about:</b> ${eh(part.topic)}</p>`:''}
+  <p class="text-sm bold mb8">Tick each step when you've done it (${done.length} of ${list.length}):</p>
+  ${list.map((d,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:normal;margin-bottom:8px;text-align:left;"><input type="checkbox" class="missionDone" data-i="${i}" ${done.includes(i)?'checked':''} style="width:auto;margin-top:3px;"> <span${done.includes(i)?' style="text-decoration:line-through;opacity:.6"':''}>${eh(d)}</span></label>`).join('')}
+  <p class="text-xs text-muted mt8">Something isn't where the steps say? Tap <b>Ask for help</b> below and add a screenshot.</p></div>
   <div class="card card-sm mb12" style="text-align:center;" id="makeTimer">${makeTimerHtml()}</div>
   <details class="mb12"><summary class="history-story-toggle">📖 Look back at the ${ser.kind==='art'?'story':'lesson'}</summary><div class="history-story">${eh(m.text)}</div></details>
-  <button class="btn btn-primary btn-full btn-lg" id="missionMadeBtn">I'm ready to hand it in →</button>`+renderMissionHelp('make');
+  <button class="btn btn-primary btn-full btn-lg" id="missionFinishBtn" ${all?'':'disabled'}>${all?'All done! Finish mission ✓':`Finish all ${list.length} steps to complete the mission`}</button>`+renderMissionHelp('make');
+}
+function finishMission(){
+  const m=S.mission,ser=missionSeries(S.activeProfile),part=ser.parts[m.part],list=missionChecklist(ser,part);
+  if((m.doneList||[]).length<list.length)return;
+  const makeMins=Math.round((Date.now()-(m.makeStartedAt||Date.now()))/6000)/10;
+  S.mission={...m,makeMins,review:{stars:3,detailsFound:[],feedback:''},points:m.points+25};
+  setMission({},'mission-done');saveMission();
 }
 function makeTimerHtml(){const m=S.mission||{},mins=Math.floor((Date.now()-(m.makeStartedAt||Date.now()))/60000);return mins>=MISSION_AIM_MIN?`<strong>⏰ Time's up! Hand in what you have.</strong><div class="text-xs text-muted mt4">It doesn't have to be finished. You can keep improving it in the next part.</div>`:`⏱ ${mins} min so far · aim for about ${MISSION_AIM_MIN}`;}
 function renderMissionShow(){
@@ -3010,7 +3055,7 @@ function renderMissionShow(){
 }
 // ─── Mission help: the child can ask Claude when stuck or confused ───────────
 const MISSION_TOOL_NOTES={
-  art:'Pixilart (pixilart.com) is a free pixel-art website. A new drawing starts with a "New" or "Create" choice where you set the canvas size (64 × 64). Usual tools: pencil, eraser, fill bucket, color picker, zoom, undo. Finished art is usually saved with a Download or Export option as a PNG file. On a Chromebook a screenshot is Ctrl + Show windows (the key with boxes), or Ctrl + Shift + Show windows for part of the screen; screenshots go to the Downloads folder.',
+  art:'Pixilart (pixilart.com/draw), tool names as shown on the site: File menu at the top, then New, sets Width and Height (use 64 and 64). Left toolbar: Pencil Tool (P), Eraser Tool (E), Brush Tool (R), Line Tool (L), Square Tool (Q), Circle Tool (C), Bucket Tool (B, fills an area), Color Picker Tool (V, copies a color from the picture), Move Tool (M), Select Tool (S), Text Tool (T), Lighten/Darken Tool (D), Dithering Tool (K), Spray Paint Tool (O), Gradient Tool, Hand Tool (H). Colors are in the panel on the right; the two big squares at the bottom left are the primary and secondary colors. Undo and Redo are in the top bar, as are Mirror X and Mirror Y. Layers are in the panel on the right. Save to the computer with Download at the top, then Download .PNG. Never post or share drawings publicly or make an account without a parent.',
   video:'Riverside (riverside.com). Steps from Riverside\'s Help Center: To record: go to the studio, click Home in the left sidebar, click Record at the top, type your name under "Let\'s check your devices", pick camera, microphone and speaker in the menus (first time: Request Camera Permissions, then Allow), say if you wear headphones, check the preview on the left, click Join Studio, then Record at the bottom of the studio and Stop when done. A chat panel shows upload progress; keep the page open until it finishes; each take has a card with Open project. Each Record and Stop makes a new take. To edit: open the project, click Recordings in the top menu, then Edit under a recording. Cut: highlight words in the transcript and click Delete (they turn gray with a strikethrough; click them to restore). Fix a word: select it, click Correct (or press C), type, click Correct or Correct all. Captions: click Captions in the editor toolbar, pick a style preset, click the caption text to change font, size and colors, drag to move. Export: Export in the top right of the editor, Export, choose Video, pick Video quality, Export video; it arrives by email and in the project\'s Exports tab. Remove pauses is an AI tool in the editor (exact place not confirmed). If you are not sure where something is, say so and suggest a screenshot or asking a parent.',
 };
 function renderMissionHelp(step){
@@ -3051,7 +3096,7 @@ function renderMissionDone(){
   const next=ser.parts[m.part+1],canMore=!!next&&m.saved&&missionsToday(st)<2;
   return`<div class="card text-center" style="padding:28px 20px;"><h2 class="mb8">Mission complete! ${'⭐'.repeat(r.stars||1)}</h2><div class="pts-earned">+${m.points} points</div>
   ${r.feedback?`<p class="mt12" style="text-align:left;">${eh(r.feedback)}</p>`:''}
-  ${(r.detailsFound||[]).length?`<p class="text-sm text-muted mt8" style="text-align:left;">${(missionSeries(S.activeProfile)||{}).howto?'Steps done':'Story details spotted'}: ${eh(r.detailsFound.join(', '))}</p>`:''}
+  ${m.makeMins!=null?`<p class="text-sm text-muted mt8">All steps done in ${Math.max(1,Math.round(m.makeMins))} min.</p>`:''}
   <div class="mt16">${canMore?`<button class="btn btn-warning btn-lg btn-full mb8" id="missionMoreBtn">Keep going → Part ${m.part+2}: ${eh(next.title)}</button>`:next?`<p class="text-sm text-muted mb8">Part ${m.part+2} unlocks tomorrow.</p>`:`<p class="text-sm mb8">🏁 You finished the whole series!</p>`}
   <button class="btn btn-primary btn-lg btn-full" id="missionHomeBtn" ${m.saved?'':'disabled'}>${m.saved?'✓ Saved — Done':'Saving…'}</button></div></div>`;
 }
@@ -3062,7 +3107,7 @@ function renderMissionCard(){
   if(draft&&draft.text)body=`<button class="btn btn-warning btn-lg" id="missionResumeBtn">Resume: ${eh(draft.title)} →</button>`;
   else if(!part)body=`<p class="text-sm">🏁 Series finished! A new one is on the way.</p>`;
   else if(n>=2)body=`<p class="text-sm text-muted">Done for today. Part ${idx+1}: <strong>${eh(part.title)}</strong> unlocks tomorrow.</p>`;
-  else body=`<p class="mb10">Part ${idx+1} of ${ser.parts.length}: <strong>${eh(part.title)}</strong></p><button class="btn btn-warning btn-lg" id="missionStartBtn">${n?'Bonus: keep going →':'Start mission →'}</button> <span class="text-xs text-muted">About 20 minutes: read, check, make, show</span>`;
+  else body=`<p class="mb10">Part ${idx+1} of ${ser.parts.length}: <strong>${eh(part.title)}</strong></p><button class="btn btn-warning btn-lg" id="missionStartBtn">${n?'Bonus: keep going →':'Start mission →'}</button> <span class="text-xs text-muted">About 20 minutes: read, check, make</span>`;
   return`<div class="card mb12" style="border:2px solid var(--warning,#f59e0b);"><h3 class="mb8">${ser.kind==='video'?'🎬':'🎨'} Mission: ${eh(ser.title)}</h3>${body}</div>`;
 }
 
@@ -3218,9 +3263,9 @@ function bindMissionEvents(){
   on('mcDisputeBtn','click',()=>handleMissionDispute('c'));
   on('mcNextBtn','click',()=>handleMissionNext('c'));
   on('missionReadDoneBtn','click',()=>{const m=S.mission;setMission({readSecs:Math.round((Date.now()-(m.readStartedAt||Date.now()))/1000),ci:0,cmsg:null,cshow:false},'mission-check');});
-  on('missionMadeBtn','click',()=>setMission({},'mission-show'));
+  on('missionFinishBtn','click',e=>{e.currentTarget.disabled=true;finishMission();});
   [['missionAbout','about'],['missionScript','script'],['missionRec','recording']].forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{S.mission[k]=el.value;saveMissionDraft();});});
-  document.querySelectorAll('.missionDone').forEach(el=>el.addEventListener('change',()=>{S.mission.doneList=[...document.querySelectorAll('.missionDone')].filter(x=>x.checked).map(x=>+x.dataset.i);saveMissionDraft();}));
+  document.querySelectorAll('.missionDone').forEach(el=>el.addEventListener('change',()=>{const y=window.scrollY;setMission({doneList:[...document.querySelectorAll('.missionDone')].filter(x=>x.checked).map(x=>+x.dataset.i)});window.scrollTo(0,y);}));
   on('missionFile','change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{S.mission.image=await prepMissionImage(f);setState({error:null});}catch(err){setState({error:err.message});}});
   on('missionHandInBtn','click',e=>{e.currentTarget.disabled=true;handleMissionHandIn();});
   on('missionMoreBtn','click',e=>{e.currentTarget.disabled=true;startMission(true);});
