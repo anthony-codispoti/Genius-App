@@ -121,4 +121,7 @@ for cid, (name, focus) in KIDS.items():
             if m.get("recording"):
                 line += f", Riverside recording: {m['recording']}"
             print(line)
+            for x in m.get("help", []):
+                print(f"    asked for help ({x.get('step')}): {x.get('q')}")
     print()
+print("REMINDER for Anthony: revisit adding 2 math problems inside each Mission (left out of week 1 on Dec 6, 2026).")

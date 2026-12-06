@@ -395,7 +395,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-06b';
+const APP_VERSION='v2026-12-06c';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -1488,7 +1488,8 @@ function setState(patch){
 
 // ─── Render ────────────────────────────────────────────────────────────────────
 const SCREENS={setup:renderSetup,home:renderHome,loading:renderLoading,'story-cyp':renderStoryCYP,'story-detective':renderStoryDetective,decision:renderDecision,'continuation-loading':renderContinuationLoading,continuation:renderContinuation,questions:renderQuestions,wrapup:renderWrapup,'fact-reveal':renderFactReveal,'parent-review':renderParentReview,rewards:renderRewards,history:renderHistory,settings:renderSettings,'fact-pick':renderFactPick,'mission-loading':renderMissionLoading,'mission-warmup':renderMissionWarmup,'mission-read':renderMissionRead,'mission-check':renderMissionCheck,'mission-make':renderMissionMake,'mission-show':renderMissionShow,'mission-grading':renderMissionGrading,'mission-done':renderMissionDone};
-function render(){document.getElementById('app').innerHTML=(SCREENS[S.screen]||renderSetup)()+renderFocusOverlay();bindEvents();on('focusResumeBtn','click',handleFocusResume);if(!focusOn()&&S.focusAwayAt){S.focusAwayAt=null;clearInterval(S._focusT);}if(S.persistedState?.activeTheme)applyTheme(S.persistedState.activeTheme);}
+function render(){const ae=document.activeElement,fid=ae&&ae.id&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)?ae.id:null,sel=fid?[ae.selectionStart,ae.selectionEnd]:null;renderInner();if(fid){const el=document.getElementById(fid);if(el&&el!==document.activeElement){el.focus();try{el.setSelectionRange(sel[0],sel[1]);}catch{}}}}
+function renderInner(){document.getElementById('app').innerHTML=(SCREENS[S.screen]||renderSetup)()+renderFocusOverlay();bindEvents();on('focusResumeBtn','click',handleFocusResume);if(!focusOn()&&S.focusAwayAt){S.focusAwayAt=null;clearInterval(S._focusT);}if(S.persistedState?.activeTheme)applyTheme(S.persistedState.activeTheme);}
 
 function renderSwitcher(){const id=(S.activeProfile||PROFILES.gio).id;return`<div class="child-switcher">${Object.values(PROFILES).map(p=>`<button class="child-tab${id===p.id?' active':''}" data-child-id="${p.id}">${eh(p.name)}</button>`).join('')}</div>`;}
 
@@ -1902,7 +1903,7 @@ function renderHistory(){
   const skRows=Object.entries(sk).sort((a,b)=>a[1].c/a[1].t-b[1].c/b[1].t).map(([k,v])=>{const pct=Math.round(100*v.c/v.t);const col=pct>=80?'var(--success)':pct>=60?'var(--warning)':'var(--danger)';return`<div class="pr-field"><label style="min-width:0;flex:1;">${eh((READING_SKILLS[k]||k).split(' (')[0])}</label><span class="text-xs text-muted">${v.c}/${v.t}</span><span class="bold" style="color:${col};min-width:44px;text-align:right;">${pct}%</span></div>`;}).join('');
   const skCard=`<div class="card"><h3 class="mb4">🎯 Reading skills (first try)</h3><p class="text-xs text-muted mb8">Same skill areas as the school Star report. Weakest first. Fills in as new sessions are completed.</p>${skRows||'<p class="text-muted text-sm">No skill-tagged sessions yet.</p>'}</div>`;
   const ml=(st.missionLog||[]).slice().reverse();
-  const mCard=ml.length?`<div class="card"><h3 class="mb8">🎨 Missions</h3>${ml.map(m=>`<div class="history-q"><div style="display:flex;justify-content:space-between;gap:8px;"><div class="text-sm"><span class="bold">${eh(m.date)}</span> · Part ${m.part+1}: ${eh(m.title)}${m.extra?' (bonus)':''}</div><div>${'⭐'.repeat(m.stars||0)} <span class="text-xs text-warning">+${m.points||0}</span></div></div><div class="text-xs text-muted mt4">Questions right: ${(m.check||[]).filter(c=>c.correct).length}/${(m.check||[]).length}${m.readSecs&&m.words?` · read at ${Math.round(m.words/(m.readSecs/60))} words/min`:''}${m.makeMins!=null?` · made in ${m.makeMins} min`:''}${m.recording?` · Riverside: ${eh(m.recording)}`:''}</div>${m.feedback?`<div class="text-xs mt4">${eh(m.feedback)}</div>`:''}${m.script?`<details class="mt4"><summary class="history-story-toggle">Script</summary><div class="history-story">${eh(m.script)}</div></details>`:''}</div>`).join('')}</div>`:'';
+  const mCard=ml.length?`<div class="card"><h3 class="mb8">🎨 Missions</h3>${ml.map(m=>`<div class="history-q"><div style="display:flex;justify-content:space-between;gap:8px;"><div class="text-sm"><span class="bold">${eh(m.date)}</span> · Part ${m.part+1}: ${eh(m.title)}${m.extra?' (bonus)':''}</div><div>${'⭐'.repeat(m.stars||0)} <span class="text-xs text-warning">+${m.points||0}</span></div></div><div class="text-xs text-muted mt4">Questions right: ${(m.check||[]).filter(c=>c.correct).length}/${(m.check||[]).length}${m.readSecs&&m.words?` · read at ${Math.round(m.words/(m.readSecs/60))} words/min`:''}${m.makeMins!=null?` · made in ${m.makeMins} min`:''}${m.recording?` · Riverside: ${eh(m.recording)}`:''}</div>${m.feedback?`<div class="text-xs mt4">${eh(m.feedback)}</div>`:''}${(m.help||[]).length?`<details class="mt4"><summary class="history-story-toggle">🙋 Asked for help ${m.help.length}×</summary><div class="history-story">${m.help.map(x=>`<b>${eh(x.step)}:</b> ${eh(x.q)}<br>→ ${eh(x.a)}`).join('<br><br>')}</div></details>`:''}${m.script?`<details class="mt4"><summary class="history-story-toggle">Script</summary><div class="history-story">${eh(m.script)}</div></details>`:''}</div>`).join('')}</div>`:'';
   return`<div class="session-hdr"><div><h2>📋 ${eh(p.name)}'s Session History</h2></div><button class="btn btn-secondary" style="padding:7px 14px;" id="backHomeBtn">← Home</button></div>${mCard}${skCard}${histHTML}`;
 }
 
@@ -2807,7 +2808,7 @@ function missionLogFor(st,ser){return(st.missionLog||[]).filter(m=>m.series===se
 function missionNextPart(st,ser){const done=missionLogFor(st,ser).map(m=>m.part);return done.length?Math.max(...done)+1:0;}
 function missionsToday(st){const t=new Date().toDateString();return(st.missionLog||[]).filter(m=>m.date===t).length;}
 function missionDraftKey(p){return p.storageKey+'_mission';}
-function saveMissionDraft(){const p=S.activeProfile;if(!p||!S.mission)return;const{image,...m}=S.mission;try{localStorage.setItem(missionDraftKey(p),JSON.stringify(m));}catch{}}
+function saveMissionDraft(){const p=S.activeProfile;if(!p||!S.mission)return;const{image,helpImg,helpLoading,...m}=S.mission;try{localStorage.setItem(missionDraftKey(p),JSON.stringify(m));}catch{}}
 function loadMissionDraft(p){try{const m=JSON.parse(localStorage.getItem(missionDraftKey(p))||'null');return m&&m.date===new Date().toDateString()&&!m.saved?m:null;}catch{return null;}}
 function clearMissionDraft(p){try{localStorage.removeItem(missionDraftKey(p));}catch{}}
 function setMission(patch,screen){S.mission={...S.mission,...patch};saveMissionDraft();setState(screen?{screen,error:null}:{});}
@@ -2897,22 +2898,22 @@ function renderMissionWarmup(){
 }
 function renderMissionRead(){
   const m=S.mission,ser=missionSeries(S.activeProfile);
-  return missionHdr(`About ${Math.max(2,Math.round(m.words/180))} minutes`)+missionStepDots(0)+pagedStory('mission',m.text,`<button class="btn btn-primary btn-full btn-lg" id="missionReadDoneBtn">I've read it →</button>`,'')+(ser.kind==='art'?`<p class="text-xs text-muted mt8">Read closely: afterwards you'll draw this place from memory.</p>`:'');
+  return missionHdr(`About ${Math.max(2,Math.round(m.words/180))} minutes`)+missionStepDots(0)+pagedStory('mission',m.text,`<button class="btn btn-primary btn-full btn-lg" id="missionReadDoneBtn">I've read it →</button>`,'')+(ser.kind==='art'?`<p class="text-xs text-muted mt8">Read closely: afterwards you'll draw this place from memory.</p>`:'')+renderMissionHelp('read');
 }
 function renderMissionCheck(){
   const m=S.mission,q=m.qs[m.ci];
-  return missionHdr(`Question ${m.ci+1} of 2`)+missionStepDots(1)+(m.cmsg&&!m.cmsg.ok&&!m.cshow?`<details class="mb10" open><summary class="history-story-toggle">📖 Look back at the text</summary><div class="history-story">${eh(m.text)}</div></details>`:'')+missionAnswerCard(q,'mc',m.cmsg,m.cshow);
+  return missionHdr(`Question ${m.ci+1} of 2`)+missionStepDots(1)+(m.cmsg&&!m.cmsg.ok&&!m.cshow?`<details class="mb10" open><summary class="history-story-toggle">📖 Look back at the text</summary><div class="history-story">${eh(m.text)}</div></details>`:'')+missionAnswerCard(q,'mc',m.cmsg,m.cshow)+renderMissionHelp('check');
 }
 function renderMissionMake(){
   const m=S.mission,ser=missionSeries(S.activeProfile),part=ser.parts[m.part];
-  const mins=Math.floor((Date.now()-(m.makeStartedAt||Date.now()))/60000),up=mins>=MISSION_AIM_MIN;
-  clearTimeout(S._makeT);S._makeT=setTimeout(()=>{if(S.screen==='mission-make')render();},30000);
+  clearInterval(S._makeT);S._makeT=setInterval(()=>{const el=document.getElementById('makeTimer');if(S.screen!=='mission-make'||!el){clearInterval(S._makeT);return;}el.innerHTML=makeTimerHtml();},30000);
   const limits=ser.kind==='art'?`<li>A <b>64 × 64</b> canvas in Pixilart</li><li><b>6 colors</b> or fewer</li><li>At least <b>3 details the story described</b>, plus one character</li>`:`<li>Use ${eh(ser.tool)}. Stuck finding a button? Ask a parent.</li><li>Write your script first: <b>3 or more sentences</b></li><li>Use at least <b>one idea from the article</b></li>`;
   return missionHdr('Make')+missionStepDots(2)+`<div class="card mb12"><h3 class="mb8">Your mission</h3><p class="mb10">${eh(part.make)}</p><ul class="rules-list" style="text-align:left;">${limits}</ul><p class="text-xs text-muted mt8">${ser.kind==='art'?'The details are NOT listed here on purpose. Remember them from the story, or look back below.':'Look back at the article below if you need it.'}</p></div>
-  <div class="card card-sm mb12" style="text-align:center;">${up?`<strong>⏰ Time's up! Hand in what you have.</strong><div class="text-xs text-muted mt4">It doesn't have to be finished. You can keep improving it in the next part.</div>`:`⏱ ${mins} min so far · aim for about ${MISSION_AIM_MIN}`}</div>
+  <div class="card card-sm mb12" style="text-align:center;" id="makeTimer">${makeTimerHtml()}</div>
   <details class="mb12"><summary class="history-story-toggle">📖 Look back at the ${ser.kind==='art'?'story':'article'}</summary><div class="history-story">${eh(m.text)}</div></details>
-  <button class="btn btn-primary btn-full btn-lg" id="missionMadeBtn">I'm ready to hand it in →</button>`;
+  <button class="btn btn-primary btn-full btn-lg" id="missionMadeBtn">I'm ready to hand it in →</button>`+renderMissionHelp('make');
 }
+function makeTimerHtml(){const m=S.mission||{},mins=Math.floor((Date.now()-(m.makeStartedAt||Date.now()))/60000);return mins>=MISSION_AIM_MIN?`<strong>⏰ Time's up! Hand in what you have.</strong><div class="text-xs text-muted mt4">It doesn't have to be finished. You can keep improving it in the next part.</div>`:`⏱ ${mins} min so far · aim for about ${MISSION_AIM_MIN}`;}
 function renderMissionShow(){
   const m=S.mission,ser=missionSeries(S.activeProfile),art=ser.kind==='art';
   const img=m.image?`<img src="${m.image.dataUrl}" alt="your work" style="max-width:100%;max-height:260px;image-rendering:pixelated;border-radius:8px;display:block;margin:8px auto;">`:'';
@@ -2924,7 +2925,44 @@ function renderMissionShow(){
   <label class="mt12">Which idea from the article did you use, and why does it work?</label><textarea id="missionAbout" rows="3">${eh(m.about||'')}</textarea>
   <label class="mt12">Riverside recording name (if you used Riverside)</label><input type="text" id="missionRec" value="${ea(m.recording||'')}" autocomplete="off">`}
   ${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}
-  <button class="btn btn-primary btn-full btn-lg mt12" id="missionHandInBtn">Hand it in →</button></div>`;
+  <button class="btn btn-primary btn-full btn-lg mt12" id="missionHandInBtn">Hand it in →</button></div>`+renderMissionHelp('show');
+}
+// ─── Mission help: the child can ask Claude when stuck or confused ───────────
+const MISSION_TOOL_NOTES={
+  art:'Pixilart (pixilart.com) is a free pixel-art website. A new drawing starts with a "New" or "Create" choice where you set the canvas size (64 × 64). Usual tools: pencil, eraser, fill bucket, color picker, zoom, undo. Finished art is usually saved with a Download or Export option as a PNG file. On a Chromebook a screenshot is Ctrl + Show windows (the key with boxes), or Ctrl + Shift + Show windows for part of the screen; screenshots go to the Downloads folder.',
+  video:'Riverside (riverside.fm) records video in the web browser. You go into a studio, pick your camera and microphone, check you can see and hear yourself, press record, and stop. The recording then uploads, and the page should stay open until the upload finishes. Recordings open in an editor that shows a transcript (a typed copy of what was said); deleting words there cuts them from the video. The editor can also add captions and text. Exact button names change, so describe what to look for, not exact menu paths.',
+};
+function renderMissionHelp(step){
+  const m=S.mission||{},h=(m.help||[]).filter(x=>x.step===step);
+  if(!m.helpOpen)return`<div class="mt12" style="text-align:center;"><button class="btn btn-secondary" id="missionHelpOpenBtn">🙋 Stuck or confused? Ask for help</button></div>`;
+  return`<div class="card mt12"><h3 class="mb8">🙋 Ask for help</h3><p class="text-xs text-muted mb8">Ask anything: a word you don't know, what to do next, or how to find something in ${eh((missionSeries(S.activeProfile)||{}).tool||'the app')}. You can add a screenshot of what you're stuck on.</p>
+  ${h.map(x=>`<div class="history-q"><div class="text-sm"><span class="bold">You:</span> ${eh(x.q)}${x.img?' 📷':''}</div><div class="text-sm mt4"><span class="bold">Helper:</span> ${eh(x.a)}</div></div>`).join('')}
+  <textarea id="missionHelpInput" rows="2" placeholder="Type your question…">${eh(m.helpTyped||'')}</textarea>
+  <div class="row mt8" style="gap:8px;align-items:center;"><input type="file" id="missionHelpFile" accept="image/*" style="flex:1;">${m.helpImg?'<span class="text-xs">📷 added</span>':''}</div>
+  <div class="row mt8" style="gap:8px;"><button class="btn btn-primary" id="missionHelpAskBtn" ${m.helpLoading?'disabled':''}>${m.helpLoading?'Thinking…':'Ask →'}</button><button class="btn btn-secondary" id="missionHelpCloseBtn">Close</button></div></div>`;
+}
+async function handleMissionHelpAsk(){
+  const p=S.activeProfile,ser=missionSeries(p),m=S.mission,part=ser.parts[m.part];
+  const q=(val('missionHelpInput')||'').trim();if(!q&&!m.helpImg){alert('Type your question first!');return;}
+  const step={'mission-read':'read','mission-check':'check','mission-make':'make','mission-show':'show'}[S.screen]||'other';
+  m.helpLoading=true;render();
+  const prior=(m.help||[]).slice(-4).map(x=>`Child: ${x.q}\nHelper: ${x.a}`).join('\n');
+  const prompt=`${p.name} (age ${p.age}) is doing a mission and asked for help. Step right now: ${step} (read the text → answer 2 questions from memory → make something → hand it in).
+THE TEXT HE IS READING:
+---
+${m.text}
+---
+HIS MAKE TASK: ${part.make}
+ABOUT THE TOOL: ${MISSION_TOOL_NOTES[ser.kind]}
+THE 2 MEMORY QUESTIONS (never give or hint at these answers; if he asks for them, tell him to look back at the text): ${(m.qs||[]).map(x=>x.q).join(' | ')}
+${prior?`EARLIER IN THIS CHAT:\n${prior}\n`:''}${m.helpImg?'He attached a screenshot of what he is looking at.\n':''}HIS QUESTION: ${q||'(see screenshot)'}
+Answer like a patient coach: at most 4 short sentences, simple words for a ${p.age}-year-old, numbered steps if it is a how-to. Explain words he does not know. Help him get unstuck but leave the creative choices to him. If you are not sure where a button is, say what it is usually called and where to look, and that it's fine to ask a parent. Never ask for passwords or personal details. If the question is off-topic, answer briefly and kindly steer back to the mission.`;
+  try{
+    const content=[...(m.helpImg?[{type:'image',source:{type:'base64',media_type:m.helpImg.mediaType,data:m.helpImg.dataUrl.split(',')[1]}}]:[]),{type:'text',text:prompt}];
+    const a=(await callClaude([{role:'user',content}],'You are a friendly, patient helper for a child doing a creative reading mission.',800)).trim();
+    S.mission={...S.mission,help:[...(m.help||[]),{step,q:q||'(screenshot)',a,img:!!m.helpImg,at:Date.now()}],helpTyped:'',helpImg:null,helpLoading:false};
+  }catch(e){S.mission={...S.mission,helpLoading:false,help:[...(m.help||[]),{step,q:q||'(screenshot)',a:'Sorry, I could not answer just now. Try again in a moment, or ask a parent.',img:!!m.helpImg,at:Date.now(),failed:true}]};}
+  saveMissionDraft();render();
 }
 function renderMissionGrading(){return`<div class="loading-center"><div class="spinner"></div><p>Looking at your work…</p></div>`;}
 function renderMissionDone(){
@@ -3042,6 +3080,7 @@ async function saveMission(){
     words:m.words,readSecs:m.readSecs??null,warmup:m.wres||[],check:m.check,makeMins:m.makeMins??null,
     stars:(m.review||{}).stars||null,detailsFound:(m.review||{}).detailsFound||[],feedback:(m.review||{}).feedback||'',
     about:m.about||'',script:m.script||null,recording:m.recording||null,hasImage:!!m.image,points:m.points,
+    help:(m.help||[]).map(({step,q,a,img})=>({step,q,a,img})),
     focusLeaves:S.focusLeaves||0,focusAwaySecs:Math.round((S.focusAwayMs||0)/1000),text:m.text};
   const ns={...st,points:(st.points||0)+m.points,missionLog:[...(st.missionLog||[]),entry].slice(-60),
     lastSessionDate:todayStr,sessionsCompletedToday:st.lastSessionDate===todayStr?(st.sessionsCompletedToday||0)+1:1,consecutiveStreak:streak};
@@ -3064,7 +3103,7 @@ function bindMissionEvents(){
   on('missionResumeBtn','click',resumeMission);
   on('mwCheckBtn','click',()=>handleMissionAnswer('w'));
   on('mcCheckBtn','click',()=>handleMissionAnswer('c'));
-  ['mwInput','mcInput'].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('keydown',e=>{if(e.key==='Enter')handleMissionAnswer(id==='mwInput'?'w':'c');});if(!S.gradingLoading)setTimeout(()=>el.focus(),0);}});
+  ['mwInput','mcInput'].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('keydown',e=>{if(e.key==='Enter')handleMissionAnswer(id==='mwInput'?'w':'c');});if(!S.gradingLoading&&!(S.mission&&S.mission.helpOpen))setTimeout(()=>el.focus(),0);}});
   on('mwNextBtn','click',()=>handleMissionNext('w'));
   on('mcNextBtn','click',()=>handleMissionNext('c'));
   on('missionReadDoneBtn','click',()=>{const m=S.mission;setMission({readSecs:Math.round((Date.now()-(m.readStartedAt||Date.now()))/1000),ci:0,cmsg:null,cshow:false},'mission-check');});
@@ -3073,6 +3112,11 @@ function bindMissionEvents(){
   on('missionFile','change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{S.mission.image=await prepMissionImage(f);setState({error:null});}catch(err){setState({error:err.message});}});
   on('missionHandInBtn','click',e=>{e.currentTarget.disabled=true;handleMissionHandIn();});
   on('missionMoreBtn','click',e=>{e.currentTarget.disabled=true;startMission(true);});
+  on('missionHelpOpenBtn','click',()=>{S.mission.helpOpen=true;render();const el=document.getElementById('missionHelpInput');if(el)el.focus();});
+  on('missionHelpCloseBtn','click',()=>{S.mission.helpOpen=false;render();});
+  on('missionHelpAskBtn','click',handleMissionHelpAsk);
+  {const el=document.getElementById('missionHelpInput');if(el)el.addEventListener('input',()=>{S.mission.helpTyped=el.value;});}
+  on('missionHelpFile','change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{S.mission.helpImg=await prepMissionImage(f);render();}catch(err){alert(err.message);}});
   on('missionHomeBtn','click',()=>{if(S.mission&&S.mission.saved){S.mission=null;setState({screen:'home'});}});
 }
 
