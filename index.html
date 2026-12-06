@@ -395,7 +395,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-06e';
+const APP_VERSION='v2026-12-06f';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -2820,78 +2820,85 @@ const MISSION_SERIES={
         check:[{q:'What shape were the fireworks?',answer:'Rings',accept:['ring','circle']},{q:'How do you save your picture to the computer?',answer:'Click Download, then Download .PNG',accept:['download','png']}],
         make:'Draw the big celebration. This is the finale, so make it your best one.'},
     ]},
-  // Gio: plain how-to lessons for Riverside, from zero. No story. Steps and
-  // button names come from Riverside's Help Center (read Dec 6, 2026); the
-  // writer may explain them but never change them. The 2 check questions are
-  // fixed and factual, so grading is not a judgment call.
+  // Gio: plain how-to lessons for editing HIS OWN videos in Riverside (he
+  // chose uploading over recording himself). No story. Steps and button names
+  // come from Riverside's Help Center (read Dec 6, 2026); the writer may
+  // explain them but never change them. Check questions are fixed and factual.
+  // proof = what his screenshot must show; rv = what the nightly Riverside
+  // check looks for in his studio (tools/mission_check.py prints it).
   gio:{id:'film-room-1',title:'The Film Room',kind:'video',tool:'Riverside',words:350,howto:true,
-    world:'Practical how-to lessons that teach a 12-year-old to record and edit videos in Riverside (a website for recording and editing video), starting from zero. Football, fantasy football and Madden are only the topics he talks about in his videos.',
+    world:'Practical how-to lessons that teach a 12-year-old to edit his own videos in Riverside (a website for editing video). He uploads videos from anywhere: game footage, phone videos, screen recordings.',
     parts:[
-      {title:'Riverside 101: Your First Recording',
-        steps:['Log in to Riverside and go to your studio (yours is called Gio).','In the sidebar on the left, click Home.','At the top of the page, click Record.','Under "Let\'s check your devices", type your name.','The first time only: click Request Camera Permissions, then click Allow.','Use the menus to pick your camera, microphone and speaker, and say whether you are wearing headphones.','Check the video preview on the left: can you see yourself?','Click Join Studio.','At the bottom of the studio, click Record. A short countdown runs, then you are recording.','When you are done, click Stop.','A chat panel shows the upload progress. Keep the page open until the upload is finished.'],
-        tips:['Every time you click Record and then Stop, Riverside saves a separate recording, called a take.','Riverside records on your computer first, then uploads, which is why the quality is so good and why you wait for the upload.'],
-        check:[{q:'Where is the Record button once you are inside the studio?',answer:'At the bottom of the studio',accept:['bottom']},{q:'After you click Stop, what must you wait for before closing the page?',answer:'The upload to finish',accept:['upload']}],
-        make:'Record a 20-second channel intro in your studio: say your name and what your football videos will be about.',
-        done:['Joined my studio with Join Studio','Picked my camera and microphone','Recorded and clicked Stop','Waited for the upload to finish']},
-      {title:'Find Your Recording and Open the Editor',
-        steps:['Log in to Riverside and go to your studio.','Click your project to open it.','In the menu at the top, click Recordings.','Scroll to the recording you want.','Under that recording, click Edit. The editor opens.','In the editor you see your video, plus the transcript: a typed copy of every word you said.','Press play and watch your video in the editor.'],
-        tips:['A project is a folder that holds your recordings and edits.','Nothing you do in the editor changes the original recording, so you can always start over.'],
-        check:[{q:'After you open your project, what do you click in the top menu to see your recordings?',answer:'Recordings',accept:['recording']},{q:'Which button under a recording opens it in the editor?',answer:'Edit',accept:['edit']}],
-        make:'Open your intro recording from last time in the editor and play it. Take a screenshot of the editor with the transcript showing.',
-        done:['Opened my project','Clicked Recordings','Clicked Edit under a recording','Played it in the editor']},
-      {title:'Cut Mistakes Using the Transcript',
-        steps:['Open your recording in the editor (project, then Recordings, then Edit).','In the transcript, highlight the words you want to cut, just like highlighting text in a document.','Click Delete.','The cut words turn gray with a line through them, and that part is gone from the video.','Changed your mind? Click the gray words to bring them back.'],
-        tips:['This is called text-based editing: you edit the video by editing the words.','Cut mistakes, long pauses and "um"s. A video with no dead air feels faster and keeps people watching.'],
-        check:[{q:'To cut a part out of your video, what do you highlight?',answer:'The words in the transcript',accept:['transcript','word','text']},{q:'After you delete words, how do they look in the transcript?',answer:'Gray with a line through them',accept:['gray','grey','line','strike','cross']}],
-        make:'Record about 45 seconds. Then cut it down to about 30 seconds by deleting mistakes, pauses and "um"s in the transcript.',
-        topic:'Your favorite NFL team: who they are, their best player, and how their season is going.',
-        done:['Recorded about 45 seconds','Opened it in the editor','Deleted at least 3 parts in the transcript','Watched the shorter version']},
-      {title:'Add Captions',
-        steps:['Open your recording in the editor.','In the editor toolbar, click Captions.','In the Captions panel, choose a style preset.','Click the caption words on the video to open the captions toolbar. Change the font, size or colors if you want.','Click and drag the captions to move them, for example so they do not cover your face.','Click outside your video tile to apply the changes.'],
-        tips:['Captions are the words shown on screen. Lots of people watch videos with the sound off, and captions keep them watching.','Captions are made from your transcript, so a wrong word in the transcript shows up in the captions too. You will learn to fix that soon.'],
-        check:[{q:'In the Captions panel, what do you choose first to give your captions a look?',answer:'A style preset',accept:['preset','style']},{q:'How do you move captions to a different spot on the video?',answer:'Click and drag them',accept:['drag']}],
-        make:'Record a 30-second video, cut any mistakes, then add captions. Pick a style and move the captions so they do not cover your face.',
-        topic:'Start \'em or sit \'em: pick one real NFL player for this week, say start or sit, and give 2 reasons.',
-        done:['Recorded 30 seconds','Cut my mistakes','Turned on captions and picked a style','Moved the captions to a good spot']},
+      {title:'Upload Your Video and Open the Editor',
+        steps:['Log in to Riverside and go to your studio (yours is called Gio).','At the top of the screen, click Upload.','Click Select file, pick a video from your computer and click Open. (You can also drag the file into the box.)','In the dropdown, pick the number of speakers. If nobody is talking, pick the smallest number.','Click Upload, and keep the page open until the upload finishes.','Open the new project, click Recordings in the top menu, then click Edit under your video.'],
+        tips:['Any video works: game footage, a phone video, or a screen recording.','The editor never changes your original upload, so you can always start over.'],
+        check:[{q:'After you click Upload at the top of the studio, what do you click to choose your video?',answer:'Select file',accept:['select']},{q:'What must you do while the file is uploading?',answer:'Keep the page open',accept:['open','close','wait','stay']}],
+        make:'Upload a video of your choice and open it in the editor.',
+        done:['Clicked Upload and picked my video','Waited for the upload to finish','Opened it with Recordings, then Edit'],
+        proof:'the Riverside editor with a video loaded (a video canvas and a timeline or transcript)',rv:'a new upload and an edit created today'},
+      {title:'Split and Trim',
+        steps:['Open your video in the editor.','Click or drag the playhead (the line that shows where you are) to the spot you want to cut.','Above the timeline, click Split, or press the S key. The video is cut into two sections at the playhead.','Click a section you do not want and click Delete.','To fine-tune, click and drag the trimming handles at the edges of a section.','Made a mistake? Click the Undo button at the top of the page.'],
+        tips:['Highlight videos are short: cut everything except the best 10 to 15 seconds.','Only the purple sections on the timeline end up in your video.'],
+        check:[{q:'Which key splits the video at the playhead?',answer:'S',accept:[' s ','split']},{q:'How do you fix a cut you made by mistake?',answer:'Click the Undo button at the top',accept:['undo']}],
+        make:'Cut your video down to only the best 10 to 15 seconds using Split and Delete.',
+        done:['Split the video at least twice','Deleted the parts I did not want','Trimmed it to 10 to 15 seconds'],
+        proof:'the Riverside editor timeline where the video has been split into sections or clearly trimmed',rv:'an edit updated today that is shorter than its source, with split or trimmed sections'},
+      {title:'Text on Screen',
+        steps:['Open your edit in the editor.','On the timeline, move the playhead to where the text should appear.','In the editing toolbar, click Text.','In the Text panel, click a text style to add it to the video.','Click the text on the video to open the menu bar. Change the font, size and color, and add an effect like shadow or outline.','Pick an animation: In makes the text animate as it appears, Out as it leaves.','Drag the ends of the text on the timeline to set how long it stays.'],
+        tips:['Keep text short: 2 to 5 words. People have only a second to read it.','Shadow or outline makes white text readable on a bright field.'],
+        check:[{q:'Which animation setting makes text animate as it appears: In or Out?',answer:'In',accept:[' in ']},{q:'Name one effect that makes text easier to read.',answer:'Shadow, outline or background',accept:['shadow','outline','background']}],
+        make:'Add a title at the start of your video and a label at the big moment.',
+        done:['Added a title at the start','Added a label at the big moment','Gave the text an effect and an animation'],
+        proof:'a Riverside edit with text added on top of the video',rv:'an edit updated today with at least 2 text overlays'},
+      {title:'Add Music',
+        steps:['Open your edit in the editor.','Move the playhead to where the music should start.','In the editor toolbar on the right, click Audio.','Search for a song, or filter by mood, style or genre. Click the play icon to preview one.','Click the plus icon next to the song to add it to your timeline.','Click and drag the edges of the song on the timeline to make it longer or shorter.'],
+        tips:['Pick music that matches the moment: hype for a big play, calm for a recap.','If you post a video with Riverside music to YouTube, you must credit the song in the description.'],
+        check:[{q:'Which button in the toolbar opens the music?',answer:'Audio',accept:['audio']},{q:'How do you make a song shorter on the timeline?',answer:'Drag its edges',accept:['drag','edge']}],
+        make:'Add a song under your highlight that fits the play, and make it end when the video ends.',
+        done:['Previewed at least 3 songs','Added one with the plus icon','Made it end when the video ends'],
+        proof:'a Riverside edit with a music track on the timeline',rv:'an edit updated today with a music track'},
+      {title:'Go Vertical for Shorts',
+        steps:['Open your edit in the editor.','At the top of the editor, click the current aspect ratio (it probably says 16:9 Full width).','In the panel, choose 9:16 Vertical.','Play the video and check that the action is still in the frame.'],
+        tips:['Aspect ratio is the shape of the video. 16:9 is wide like a TV. 9:16 is tall like a phone.','YouTube Shorts, TikTok and Reels all use 9:16.'],
+        check:[{q:'Which aspect ratio is tall, for Shorts and TikTok?',answer:'9:16 Vertical',accept:['9:16','9 16','916','vertical']},{q:'Where do you click to change the aspect ratio?',answer:'The current aspect ratio at the top of the editor',accept:['top','aspect','16:9','16 9']}],
+        make:'Turn your highlight into a 9:16 vertical video and make sure the action stays in the frame.',
+        done:['Changed it to 9:16 Vertical','Watched it to check the action is in the frame'],
+        proof:'a Riverside edit with a tall, vertical (9:16) video canvas',rv:'an edit updated today with a vertical 9:16 canvas'},
+      {title:'Captions and Fixing Words',
+        steps:['Open an edit that has talking in it (announcers count).','In the editor toolbar, click Captions.','In the Captions panel, choose a style preset.','Click the caption words on the video to change the font, size or color. Drag the captions to move them.','If a word is wrong, select it in the transcript, click Correct, type the right word and click Correct again. Correct all fixes it everywhere.'],
+        tips:['Lots of people watch with the sound off. Captions keep them watching.','Player names are often heard wrong by the computer, so check them.'],
+        check:[{q:'In the Captions panel, what do you choose first?',answer:'A style preset',accept:['preset','style']},{q:'Which button fixes a wrong word everywhere at once?',answer:'Correct all',accept:['correct all']}],
+        make:'Use a video with talking in it. Add captions, pick a style, and fix at least one wrong word.',
+        done:['Turned on captions and picked a style','Moved them to a good spot','Fixed at least one wrong word'],
+        proof:'a Riverside edit with captions showing on the video',rv:'an edit updated today with captions on'},
+      {title:'Put Several Clips Together',
+        steps:['Open your edit in the editor.','In the toolbar on the right, click Your Media and upload another clip.','Add the new clip to the timeline after your first clip.','Use Split and Delete to trim each clip to its best part.','Play the whole thing to check the clips flow.'],
+        tips:['Start with your best clip. Viewers decide in the first 3 seconds whether to keep watching.','Three short clips beat one long one.'],
+        check:[{q:'What do you click in the toolbar on the right to upload another clip?',answer:'Your Media',accept:['your media','media']},{q:'Which clip should go first?',answer:'Your best clip',accept:['best']}],
+        make:'Make one video from at least 3 clips, each trimmed to its best part, with the best clip first.',
+        done:['Uploaded at least 2 more clips with Your Media','Put 3 clips on the timeline','Trimmed each clip','Put the best clip first'],
+        proof:'a Riverside edit timeline with at least 3 separate clips',rv:'an edit updated today with 3 or more clips'},
       {title:'Export Your Video',
-        steps:['Open your edit in the editor.','In the top right corner of the editor, click Export.','Select Export.','In the Export clip panel, choose Video.','Pick the Video quality. 1080p HD is a good choice.','Click Export video.','The video is made in the background, and an email arrives when it is ready.','Find the finished file in your project\'s Exports tab.'],
-        tips:['Exporting turns your edit into one video file you can share or post.','You can keep editing while it exports.'],
+        steps:['Open your edit in the editor.','In the top right corner of the editor, click Export.','Select Export.','In the Export clip panel, choose Video.','Pick the Video quality. 1080p HD is a good choice.','Click Export video. It is made in the background, and an email arrives when it is ready.','Find the finished file in your project\'s Exports tab.'],
+        tips:['Exporting turns your edit into one video file you can share.','You can keep editing while it exports.'],
         check:[{q:'Where is the Export button in the editor?',answer:'In the top right corner',accept:['top right','right']},{q:'Where do you find your finished video after it exports?',answer:'In the project\'s Exports tab',accept:['exports','export tab','email']}],
-        make:'Export your captioned start-or-sit video from last time (or any edit) as a 1080p video. Take a screenshot of it in the Exports tab.',
-        done:['Clicked Export in the top right','Chose Video and a quality','Clicked Export video','Found it in the Exports tab']},
-      {title:'Fix Wrong Words',
-        steps:['Open your recording in the editor.','In the transcript, click and select the wrong word.','Click Correct. (Shortcut: press C.)','Type the right word.','Click Correct to save it, or click Correct all to fix that word everywhere it appears.','Fixed words get a dotted purple underline, and your captions use the fixed words too.'],
-        tips:['Player names are often heard wrong by the computer, so always check them.','Correct only changes the spelling. It does not cut anything from the video.'],
-        check:[{q:'After you select a wrong word, which button do you click to fix it?',answer:'Correct',accept:['correct']},{q:'Which button fixes the same word everywhere at once?',answer:'Correct all',accept:['correct all',' all']}],
-        make:'Record 30 seconds naming your 5 favorite NFL players and one thing each does well. Fix every misspelled name with Correct, then turn on captions to check them.',
-        done:['Recorded 30 seconds','Found at least one wrong word','Fixed it with Correct or Correct all','Checked the captions']},
-      {title:'Look Good, Sound Good',
-        steps:['From Home, click Record to get to "Let\'s check your devices".','Use the menus to pick your camera and your microphone.','Choose whether you are wearing headphones.','Look at the preview on the left and fix your setup before you join.','Click Join Studio, then Record.'],
-        tips:['Face the light: a window or lamp in front of you, not behind you. Light behind you turns your face into a dark shadow.','Put the camera at eye level, not looking up your nose.','A quiet room and sitting close to the mic matter more than an expensive camera.'],
-        check:[{q:'Where should your light be: in front of you or behind you?',answer:'In front of you',accept:['front']},{q:'What do you click to go from the device check into the studio?',answer:'Join Studio',accept:['join']}],
-        make:'Set up your light in front of you and your camera at eye level, then record a 30-second video. Cut it and add captions.',
-        topic:'Explain your favorite Madden play: the formation, what each key player does, and why it works.',
-        done:['Light in front of me','Camera at eye level','Recorded 30 seconds','Cut it and added captions']},
-      {title:'Record Several Takes',
-        steps:['Join your studio and click Record.','Say your line, then click Stop. That is one take.','Click Record again for the next try. Every Record and Stop makes a new take.','Each take gets its own card in the chat panel, with an Open project button.','Later, all your takes are on the project\'s Recordings page. Open the best one with Edit.'],
-        tips:['Pros record the same part several times and keep the best one.','Try something different each take: a different first sentence, more energy, or a slower pace.'],
-        check:[{q:'What happens each time you click Record and then Stop?',answer:'Riverside makes a new take (a new recording)',accept:['take','new recording','new video']},{q:'Where can you see all your takes later?',answer:'On the project\'s Recordings page',accept:['recordings']}],
-        make:'Record the same 20-second opening 3 times, as 3 takes, trying a different first sentence each time. Open the best take in the editor.',
-        topic:'The opening of a video about the best play of the week. Your first sentence should make people want to keep watching.',
-        done:['Recorded 3 takes','Tried a different first sentence each time','Found the takes on the Recordings page','Opened the best one with Edit']},
-      {title:'Remove Pauses and Ums',
-        steps:['Open your recording in the editor.','Filler words like "um" and "uh" are marked in the transcript. Highlight them and click Delete, just like any other words.','For silent pauses, Riverside has an AI tool called Remove pauses. Look for it among the editor\'s AI tools. If you cannot find it, take a screenshot and ask for help.','Everything you remove can be brought back, so it is safe to try.'],
-        tips:['Cutting out a pause so the video jumps ahead is called a jump cut. YouTubers use jump cuts all the time.','Do not cut every breath. A tiny pause after a big point helps it land.'],
-        check:[{q:'What is a filler word? Give one example.',answer:'A word like um or uh',accept:['um','uh','like','erm']},{q:'What is a cut that removes a pause so the video jumps ahead called?',answer:'A jump cut',accept:['jump']}],
-        make:'Record about 45 seconds, then remove the "um"s and long pauses until it is about 30 seconds.',
-        topic:'How a team saves time in the last two minutes of a half: spiking the ball, running out of bounds, and the no-huddle offense.',
-        done:['Recorded about 45 seconds','Deleted the ums and uhs','Removed long pauses','Watched the faster version']},
-      {title:'Final Project: A 60-Second Recap',
-        steps:['Record your recap in your studio (Record, then Stop).','Open it in the editor: project, then Recordings, then Edit.','Cut mistakes, pauses and "um"s in the transcript (highlight, then Delete).','Fix wrong names with Correct.','Click Captions and pick a style.','Click Export in the top right, choose Video, and click Export video.'],
-        tips:['A good recap has 3 parts: the setup (who played and what was at stake), the conflict (what went wrong or got close) and the payoff (how it ended).','End on your strongest moment, not on "so yeah".'],
-        check:[{q:'What are the 3 parts of a good recap?',answer:'Setup, conflict and payoff',accept:[]},{q:'What do you click to turn your finished edit into a video file?',answer:'Export',accept:['export']}],
-        make:'Make a 60-second recap of a real game or one of your Madden games, using every skill: record, cut, fix words, captions, export.',
-        done:['Recorded the recap','Cut mistakes and pauses','Fixed wrong words','Added captions','Exported it']},
+        make:'Export your best edit so far as a 1080p video.',
+        done:['Clicked Export in the top right','Chose Video and 1080p','Found it in the Exports tab'],
+        proof:'the Riverside Exports tab (or export panel) showing an exported video',rv:'an export created today'},
+      {title:'A Short, Start to Finish',
+        steps:['Upload a new video (Upload, then Select file).','Open it in the editor (Recordings, then Edit).','Cut it to the best 10 to 15 seconds with Split and Delete.','Click the aspect ratio at the top and choose 9:16 Vertical.','Add a title with Text and a song with Audio.','Click Export, choose Video, and click Export video.'],
+        tips:['This is everything you have learned, in one go.','Time yourself: pros make a Short like this in about 10 minutes.'],
+        check:[{q:'Which aspect ratio do Shorts use?',answer:'9:16 Vertical',accept:['9:16','9 16','916','vertical']},{q:'What do you click to turn your edit into a video file?',answer:'Export',accept:['export']}],
+        make:'Make a complete vertical Short from a new video: cut, title, music, export.',
+        done:['Uploaded a new video','Cut it to 10 to 15 seconds','Made it 9:16 Vertical','Added a title and music','Exported it'],
+        proof:'a Riverside vertical edit with text, or its export',rv:'a vertical edit with text and music updated today, and an export'},
+      {title:'Final Project: Highlight Reel',
+        steps:['Upload at least 3 clips: Upload in the studio, or Your Media in the editor.','Put them on the timeline with the best one first, and trim each with Split and Delete.','Add a title at the start with Text.','Add a song with Audio and make it end with the video.','Add captions if anyone is talking.','Click Export in the top right, choose Video, and click Export video.'],
+        tips:['A good reel builds: start strong, keep it moving, and end on your best moment.','Under 60 seconds is the sweet spot.'],
+        check:[{q:'Where do good highlight reels put the best clip?',answer:'First',accept:['first','start','begin']},{q:'Which toolbar button opens the music?',answer:'Audio',accept:['audio']}],
+        make:'Make a highlight reel under 60 seconds from at least 3 clips, with a title and music, and export it.',
+        done:['3 or more clips, trimmed','Best clip first','Title and music','Exported it'],
+        proof:'a Riverside edit with several clips, text and music, or its export',rv:'an edit with 3+ clips, text and music updated today, and an export'},
     ]},
 };
 const MISSION_SCREENS=new Set(['mission-loading','mission-warmup','mission-read','mission-check','mission-make','mission-show','mission-grading','mission-done']);
@@ -3021,6 +3028,7 @@ function renderMissionCheck(){
   return missionHdr(`Question ${m.ci+1} of 2`)+missionStepDots(1)+(m.cmsg&&!m.cmsg.ok&&!m.cshow?`<details class="mb10" open><summary class="history-story-toggle">📖 Look back at the text</summary><div class="history-story">${eh(m.text)}</div></details>`:'')+missionAnswerCard(q,'mc',m.cmsg,m.cshow)+renderMissionHelp('check');
 }
 function missionChecklist(ser,part){return part.done||part.steps||[];}
+function missionProofWant(ser,part){return part.proof||`pixel art the child drew of ${part.title}, showing at least 2 of these: ${(part.details||[]).join('; ')}`;}
 function renderMissionMake(){
   const m=S.mission,ser=missionSeries(S.activeProfile),part=ser.parts[m.part],list=missionChecklist(ser,part),done=m.doneList||[],all=done.length>=list.length;
   clearInterval(S._makeT);S._makeT=setInterval(()=>{const el=document.getElementById('makeTimer');if(S.screen!=='mission-make'||!el){clearInterval(S._makeT);return;}el.innerHTML=makeTimerHtml();},30000);
@@ -3030,13 +3038,39 @@ function renderMissionMake(){
   <p class="text-xs text-muted mt8">Something isn't where the steps say? Tap <b>Ask for help</b> below and add a screenshot.</p></div>
   <div class="card card-sm mb12" style="text-align:center;" id="makeTimer">${makeTimerHtml()}</div>
   <details class="mb12"><summary class="history-story-toggle">📖 Look back at the ${ser.kind==='art'?'story':'lesson'}</summary><div class="history-story">${eh(m.text)}</div></details>
-  <button class="btn btn-primary btn-full btn-lg" id="missionFinishBtn" ${all?'':'disabled'}>${all?'All done! Finish mission ✓':`Finish all ${list.length} steps to complete the mission`}</button>`+renderMissionHelp('make');
+  ${all?renderMissionProof(ser):`<button class="btn btn-primary btn-full btn-lg" disabled>Finish all ${list.length} steps to complete the mission</button>`}`+renderMissionHelp('make');
 }
-function finishMission(){
+function renderMissionProof(ser){
+  const m=S.mission,art=ser.kind==='art',pr=m.proofResult,fails=(m.proofTries||[]).filter(t=>!t.pass).length;
+  const img=m.image?`<img src="${m.image.dataUrl}" alt="your proof" style="max-width:100%;max-height:240px;image-rendering:${art?'pixelated':'auto'};border-radius:8px;display:block;margin:8px auto;">`:'';
+  return`<div class="card mb12"><h3 class="mb8">📸 Last step: show your work</h3>
+  <p class="text-sm mb8">${art?'Download your picture from Pixilart (Download, then Download .PNG) and upload it here.':'Take a screenshot that shows what you made in Riverside, and upload it here.'}</p>
+  <input type="file" id="missionFile" accept="image/*">${img}
+  ${pr&&!pr.pass?`<div class="error-box mt10">Not yet: ${eh(pr.reason)}</div>`:''}${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}
+  <button class="btn btn-primary btn-full btn-lg mt10" id="missionProofBtn" ${m.image&&!m.proofLoading?'':'disabled'}>${m.proofLoading?'Checking…':'Check my work and finish ✓'}</button>
+  ${fails>=3?`<button class="btn btn-secondary btn-full mt8" id="missionProofSkipBtn">The checker is wrong. Finish anyway (a parent will look).</button>`:''}</div>`;
+}
+async function checkMissionProof(){
+  const p=S.activeProfile,ser=missionSeries(p),m=S.mission,part=ser.parts[m.part];if(!m.image)return;
+  m.proofLoading=true;S.error=null;render();
+  const prompt=`${p.name} (age ${p.age}) says he finished this task: ${part.make}
+The attached image is his proof. It should show: ${missionProofWant(ser,part)}.
+${ser.kind==='art'?'It must look like simple pixel art he drew himself on a small canvas, not a downloaded picture or screenshot of someone else\'s art. Rough shapes are fine: be generous about what a shape is meant to be.':'It must be a screenshot of Riverside (riverside.com), not some other app.'}
+Decide if it shows the task was done. Be fair, not picky: pass it if the main thing is clearly there.
+Return ONLY JSON: {"pass":true|false,"reason":"one short sentence to ${p.name}: if it fails, say exactly what is missing; if it passes, name one thing you can see he did"}`;
+  try{
+    const r=parseJsonLoose(await callClaude([{role:'user',content:[{type:'image',source:{type:'base64',media_type:m.image.mediaType,data:m.image.dataUrl.split(',')[1]}},{type:'text',text:prompt}]}],'You check children\'s work from a picture. Return only valid JSON.',600));
+    if(!r||typeof r.pass!=='boolean')throw new Error('Could not check the picture. Try again.');
+    const tries=[...(m.proofTries||[]),{pass:r.pass,reason:String(r.reason||''),at:Date.now()}];
+    S.mission={...S.mission,proofLoading:false,proofTries:tries,proofResult:{pass:r.pass,reason:String(r.reason||'')}};
+    if(r.pass)finishMission();else{saveMissionDraft();render();}
+  }catch(e){S.mission={...S.mission,proofLoading:false};setState({error:e.message});}
+}
+function finishMission(skipped){
   const m=S.mission,ser=missionSeries(S.activeProfile),part=ser.parts[m.part],list=missionChecklist(ser,part);
   if((m.doneList||[]).length<list.length)return;
-  const makeMins=Math.round((Date.now()-(m.makeStartedAt||Date.now()))/6000)/10;
-  S.mission={...m,makeMins,review:{stars:3,detailsFound:[],feedback:''},points:m.points+25};
+  const makeMins=Math.round((Date.now()-(m.makeStartedAt||Date.now()))/6000)/10,pr=m.proofResult||{};
+  S.mission={...m,makeMins,proofSkipped:!!skipped,review:{stars:skipped?2:3,detailsFound:[],feedback:skipped?'Finished without a passing check. A parent will take a look.':pr.reason||''},points:m.points+(skipped?15:25)};
   setMission({},'mission-done');saveMission();
 }
 function makeTimerHtml(){const m=S.mission||{},mins=Math.floor((Date.now()-(m.makeStartedAt||Date.now()))/60000);return mins>=MISSION_AIM_MIN?`<strong>⏰ Time's up! Hand in what you have.</strong><div class="text-xs text-muted mt4">It doesn't have to be finished. You can keep improving it in the next part.</div>`:`⏱ ${mins} min so far · aim for about ${MISSION_AIM_MIN}`;}
@@ -3233,7 +3267,8 @@ async function saveMission(){
   const entry={date:todayStr,at:Date.now(),series:m.series,part:m.part,title:m.title,extra:!!m.extra,appVersion:APP_VERSION,
     words:m.words,readSecs:m.readSecs??null,warmup:m.wres||[],check:m.check,makeMins:m.makeMins??null,
     stars:(m.review||{}).stars||null,detailsFound:(m.review||{}).detailsFound||[],feedback:(m.review||{}).feedback||'',
-    about:m.about||'',script:m.script||null,recording:m.recording||null,doneList:m.doneList||null,hasImage:!!m.image,points:m.points,
+    about:m.about||'',script:m.script||null,recording:m.recording||null,doneList:m.doneList||null,
+    proof:(m.proofTries||[]).map(({pass,reason,at})=>({pass,reason,at})),proofSkipped:!!m.proofSkipped,rv:(missionSeries(p)||{parts:[]}).parts[m.part]?.rv||null,hasImage:!!m.image,points:m.points,
     help:(m.help||[]).map(({step,q,a,img})=>({step,q,a,img})),
     focusLeaves:S.focusLeaves||0,focusAwaySecs:Math.round((S.focusAwayMs||0)/1000),text:m.text};
   const ns={...st,points:(st.points||0)+m.points,missionLog:[...(st.missionLog||[]),entry].slice(-60),
@@ -3263,10 +3298,11 @@ function bindMissionEvents(){
   on('mcDisputeBtn','click',()=>handleMissionDispute('c'));
   on('mcNextBtn','click',()=>handleMissionNext('c'));
   on('missionReadDoneBtn','click',()=>{const m=S.mission;setMission({readSecs:Math.round((Date.now()-(m.readStartedAt||Date.now()))/1000),ci:0,cmsg:null,cshow:false},'mission-check');});
-  on('missionFinishBtn','click',e=>{e.currentTarget.disabled=true;finishMission();});
+  on('missionProofBtn','click',e=>{e.currentTarget.disabled=true;checkMissionProof();});
+  on('missionProofSkipBtn','click',e=>{e.currentTarget.disabled=true;finishMission(true);});
   [['missionAbout','about'],['missionScript','script'],['missionRec','recording']].forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{S.mission[k]=el.value;saveMissionDraft();});});
   document.querySelectorAll('.missionDone').forEach(el=>el.addEventListener('change',()=>{const y=window.scrollY;setMission({doneList:[...document.querySelectorAll('.missionDone')].filter(x=>x.checked).map(x=>+x.dataset.i)});window.scrollTo(0,y);}));
-  on('missionFile','change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{S.mission.image=await prepMissionImage(f);setState({error:null});}catch(err){setState({error:err.message});}});
+  on('missionFile','change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{S.mission.image=await prepMissionImage(f);S.mission.proofResult=null;setState({error:null});}catch(err){setState({error:err.message});}});
   on('missionHandInBtn','click',e=>{e.currentTarget.disabled=true;handleMissionHandIn();});
   on('missionMoreBtn','click',e=>{e.currentTarget.disabled=true;startMission(true);});
   on('missionHelpOpenBtn','click',()=>{S.mission.helpOpen=true;render();const el=document.getElementById('missionHelpInput');if(el)el.focus();});
