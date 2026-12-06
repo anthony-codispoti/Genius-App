@@ -395,7 +395,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-11-28b';
+const APP_VERSION='v2026-12-06a';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -503,7 +503,11 @@ function hasUnsyncedSessions(local,remote){
   const key=h=>`${h.date}|${h.score}|${h.pointsEarned}|${h.storyWords||''}`;
   const have=new Set((remote.sessionHistory||[]).map(key));
   const remoteLast=(remote.sessionHistory||[]).slice(-1)[0];
-  return (local.sessionHistory||[]).some(h=>!have.has(key(h))&&(!remoteLast||new Date(h.date)>=new Date(remoteLast.date)));
+  if((local.sessionHistory||[]).some(h=>!have.has(key(h))&&(!remoteLast||new Date(h.date)>=new Date(remoteLast.date))))return true;
+  // Missions keep their own log; one finished here but not yet in the cloud counts too.
+  const rm=new Set((remote.missionLog||[]).map(m=>m.at));
+  const rmLast=Math.max(0,...(remote.missionLog||[]).map(m=>m.at||0));
+  return(local.missionLog||[]).some(m=>!rm.has(m.at)&&(m.at||0)>=rmLast);
 }
 async function pullFromSupabase(p){
   try{
@@ -1483,7 +1487,7 @@ function setState(patch){
 }
 
 // ─── Render ────────────────────────────────────────────────────────────────────
-const SCREENS={setup:renderSetup,home:renderHome,loading:renderLoading,'story-cyp':renderStoryCYP,'story-detective':renderStoryDetective,decision:renderDecision,'continuation-loading':renderContinuationLoading,continuation:renderContinuation,questions:renderQuestions,wrapup:renderWrapup,'fact-reveal':renderFactReveal,'parent-review':renderParentReview,rewards:renderRewards,history:renderHistory,settings:renderSettings,'fact-pick':renderFactPick};
+const SCREENS={setup:renderSetup,home:renderHome,loading:renderLoading,'story-cyp':renderStoryCYP,'story-detective':renderStoryDetective,decision:renderDecision,'continuation-loading':renderContinuationLoading,continuation:renderContinuation,questions:renderQuestions,wrapup:renderWrapup,'fact-reveal':renderFactReveal,'parent-review':renderParentReview,rewards:renderRewards,history:renderHistory,settings:renderSettings,'fact-pick':renderFactPick,'mission-loading':renderMissionLoading,'mission-warmup':renderMissionWarmup,'mission-read':renderMissionRead,'mission-check':renderMissionCheck,'mission-make':renderMissionMake,'mission-show':renderMissionShow,'mission-grading':renderMissionGrading,'mission-done':renderMissionDone};
 function render(){document.getElementById('app').innerHTML=(SCREENS[S.screen]||renderSetup)()+renderFocusOverlay();bindEvents();on('focusResumeBtn','click',handleFocusResume);if(!focusOn()&&S.focusAwayAt){S.focusAwayAt=null;clearInterval(S._focusT);}if(S.persistedState?.activeTheme)applyTheme(S.persistedState.activeTheme);}
 
 function renderSwitcher(){const id=(S.activeProfile||PROFILES.gio).id;return`<div class="child-switcher">${Object.values(PROFILES).map(p=>`<button class="child-tab${id===p.id?' active':''}" data-child-id="${p.id}">${eh(p.name)}</button>`).join('')}</div>`;}
@@ -1533,6 +1537,7 @@ function renderHome(){
     <div style="display:flex;align-items:center;gap:16px;">${renderAvatar(st.avatarEquipped,116,p.gender)}<div><h1>Hey ${eh(p.name)}! 👋</h1><p class="text-muted">${today.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p></div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;"><span class="tag tag-accent">Reading ${st.readingLevel.toFixed(1)}</span><span class="tag tag-accent">Math ${st.mathLevel.toFixed(1)}</span>${sessToday>0?`<span class="tag tag-success">${sessToday} done today</span>`:''}</div>
   </div>
+  ${renderMissionCard()}
   <div class="card mb12">
     <div class="row mb12" style="gap:16px;"><div><label>Today's format</label><div class="bold">${format}</div></div><div><label>Math domain</label><div class="bold">${domain}</div></div></div>
     <hr class="divider">
@@ -1896,7 +1901,9 @@ function renderHistory(){
   (st.sessionHistory||[]).forEach(se=>(se.questions||[]).forEach(q=>{if(!q.skill||q.skill==='math')return;(sk[q.skill]=sk[q.skill]||{c:0,t:0}).t++;if(q.correct)sk[q.skill].c++;}));
   const skRows=Object.entries(sk).sort((a,b)=>a[1].c/a[1].t-b[1].c/b[1].t).map(([k,v])=>{const pct=Math.round(100*v.c/v.t);const col=pct>=80?'var(--success)':pct>=60?'var(--warning)':'var(--danger)';return`<div class="pr-field"><label style="min-width:0;flex:1;">${eh((READING_SKILLS[k]||k).split(' (')[0])}</label><span class="text-xs text-muted">${v.c}/${v.t}</span><span class="bold" style="color:${col};min-width:44px;text-align:right;">${pct}%</span></div>`;}).join('');
   const skCard=`<div class="card"><h3 class="mb4">🎯 Reading skills (first try)</h3><p class="text-xs text-muted mb8">Same skill areas as the school Star report. Weakest first. Fills in as new sessions are completed.</p>${skRows||'<p class="text-muted text-sm">No skill-tagged sessions yet.</p>'}</div>`;
-  return`<div class="session-hdr"><div><h2>📋 ${eh(p.name)}'s Session History</h2></div><button class="btn btn-secondary" style="padding:7px 14px;" id="backHomeBtn">← Home</button></div>${skCard}${histHTML}`;
+  const ml=(st.missionLog||[]).slice().reverse();
+  const mCard=ml.length?`<div class="card"><h3 class="mb8">🎨 Missions</h3>${ml.map(m=>`<div class="history-q"><div style="display:flex;justify-content:space-between;gap:8px;"><div class="text-sm"><span class="bold">${eh(m.date)}</span> · Part ${m.part+1}: ${eh(m.title)}${m.extra?' (bonus)':''}</div><div>${'⭐'.repeat(m.stars||0)} <span class="text-xs text-warning">+${m.points||0}</span></div></div><div class="text-xs text-muted mt4">Questions right: ${(m.check||[]).filter(c=>c.correct).length}/${(m.check||[]).length}${m.readSecs&&m.words?` · read at ${Math.round(m.words/(m.readSecs/60))} words/min`:''}${m.makeMins!=null?` · made in ${m.makeMins} min`:''}${m.recording?` · Riverside: ${eh(m.recording)}`:''}</div>${m.feedback?`<div class="text-xs mt4">${eh(m.feedback)}</div>`:''}${m.script?`<details class="mt4"><summary class="history-story-toggle">Script</summary><div class="history-story">${eh(m.script)}</div></details>`:''}</div>`).join('')}</div>`:'';
+  return`<div class="session-hdr"><div><h2>📋 ${eh(p.name)}'s Session History</h2></div><button class="btn btn-secondary" style="padding:7px 14px;" id="backHomeBtn">← Home</button></div>${mCard}${skCard}${histHTML}`;
 }
 
 function renderFactPick(){
@@ -1962,6 +1969,7 @@ function renderSettings(){
 // ─── Event Binding ─────────────────────────────────────────────────────────────
 function bindEvents(){
   on('setupBtn','click',handleSetupContinue);
+  bindMissionEvents();
   document.querySelectorAll('.child-tab[data-child-id]').forEach(btn=>{btn.addEventListener('click',()=>switchChild(btn.dataset.childId));});
   on('rewardsNavBtn','click',()=>goTo('rewards'));
   on('rewardsBtnHome','click',()=>goTo('rewards'));
@@ -2392,7 +2400,7 @@ async function handleSubmitAnswer(){
 // return a pause screen asks him to tap back in. Leaves and time away are
 // counted and shown on the final screen. Chrome keeps playing Web Audio in a
 // background tab once it was started by a tap.
-const FOCUS_SCREENS=new Set(['loading','story-cyp','story-detective','decision','continuation-loading','continuation','questions']);
+const FOCUS_SCREENS=new Set(['loading','story-cyp','story-detective','decision','continuation-loading','continuation','questions','mission-loading','mission-warmup','mission-read','mission-check']);
 const FOCUS_ALARM_AFTER=10000,FOCUS_ALARM_EVERY=10000,FOCUS_MIN_LEAVE=3000;
 function focusOn(){return!!(S.activeProfile&&S.activeProfile.focusMode&&FOCUS_SCREENS.has(S.screen));}
 function focusAudio(){
@@ -2756,6 +2764,317 @@ document.addEventListener('DOMContentLoaded',()=>{
 // restored from bfcache, i.e. exactly the "I refreshed and it was still
 // stale" case — event.persisted is true only for that restore path.
 window.addEventListener('pageshow',()=>{checkForUpdate();});
+
+// ─── Missions: Read → Make → Show ────────────────────────────────────────────
+// A second kind of daily session: read a short part of a series, answer 2
+// recall questions, make one small thing from it (pixel art or a short video),
+// then hand it in and explain it. One part a day, plus at most one extra part
+// ("Keep going") that starts with its own new reading.
+const MISSION_SERIES={
+  valentino:{id:'pixel-zone-1',title:'Sonic and the Pixel Zone',kind:'art',tool:'Pixilart',words:450,
+    world:'Sonic the Hedgehog and his friends Tails, Knuckles and Amy explore the Pixel Zone, a bright world built out of glowing pixel blocks. Dr. Eggman is flying his Scramble Drone around, glitching each place. In every part the friends visit one new place and fix one problem. Keep the characters friendly and true to themselves, with action, jokes and teamwork.',
+    parts:[
+      {title:'Glitch Beach',details:['the sand is a checkerboard of purple and gold squares','the ocean waves are frozen in place as square blocks','a giant cracked gold ring floats above the water'],cause:'Eggman\'s Scramble Drone zaps the ocean, so the waves freeze into squares',make:'Draw Glitch Beach.'},
+      {title:'The Upside-Down Forest',details:['the trees hang down from the sky with their roots on top','a waterfall flows UP instead of down','red mushrooms as big as houses'],cause:'the drone flips a giant gravity switch, so the whole forest turns upside down',make:'Draw the Upside-Down Forest. Make it really look upside down.'},
+      {title:'The Ring Factory',details:['a conveyor belt carries rings across the room','red alarm lights flash on the ceiling','a tall glass tube is stuffed full of rings'],cause:'Sonic spin-dashes into the glass tube, so it cracks and rings pour across the floor',make:'Draw the Ring Factory at the moment the rings spill out.'},
+      {title:'Amy\'s Lantern Bridge',details:['a wooden rope bridge crosses a deep canyon','yellow lanterns shaped like stars hang along the ropes','one lantern in the very middle is blue'],cause:'Amy taps the blue lantern with her hammer, so every lantern lights up and shows the safe path',make:'Draw the Lantern Bridge at night with the lanterns glowing.'},
+      {title:'The Ice Loop',details:['a loop-de-loop made of ice','pine trees covered in square snowflakes','a big sign at the start line that says GO'],cause:'Eggman sprays slippery oil on the loop, so Sonic slides off it the first time',make:'Draw the Ice Loop. Show Sonic on it or flying off it.'},
+      {title:'Knuckles\' Crystal Cave',details:['green crystals glow on the cave walls','an underground river runs through the cave','a stone door has a fist carved into it'],cause:'Knuckles punches the carved fist, so the stone door slides open',make:'Draw the Crystal Cave with the stone door.'},
+      {title:'Bubble City',details:['houses sit inside giant bubbles under the sea','a coral tower that is pink and orange','a school of yellow fish shaped like arrows'],cause:'Sonic can\'t swim, so Tails builds bubble helmets for everyone',make:'Draw Bubble City under the sea.'},
+      {title:'The Sky Islands',details:['islands float in the sky, tied together by long green vines','a hot-air balloon with red and white stripes','a rainbow made of square blocks'],cause:'a strong wind blows the balloon off course, so the friends land on the wrong island',make:'Draw the Sky Islands with the balloon.'},
+      {title:'Eggman\'s Control Tower',details:['a tall metal tower with a red egg-shaped top','a giant screen showing a map of the Pixel Zone','robot guards shaped like cubes'],cause:'Tails unplugs the main cable, so every screen goes dark and the robots freeze',make:'Draw the Control Tower.'},
+      {title:'The Pixel Zone Restored',details:['fireworks shaped like rings fill the sky','the ocean waves move normally again','all four friends stand together on a hill'],cause:'the friends put the Master Pixel back, so every zone returns to normal',make:'Draw the big celebration. This is the finale, so make it your best one.'},
+    ]},
+  gio:{id:'film-room-1',title:'The Film Room',kind:'video',tool:'Riverside or CapCut',words:650,
+    world:'A short magazine-style article for a young football fan who makes his own videos. Teach real ideas clearly, with real examples where they help, and speak to the reader like a coach. Facts about football history and rules must be accurate; keep app instructions general (no step-by-step menus for a specific app).',
+    parts:[
+      {title:'The First 3 Seconds',details:['most viewers decide in the first few seconds whether to keep watching','three kinds of hooks: a question, a surprising moment, or a bold claim','highlight shows open with their biggest play, not the kickoff'],cause:'a weak opening makes viewers swipe away before they reach the good part',make:'Make a 30-second football video about anything (a Madden play, a backyard catch, your favorite player). The first 3 seconds must be a hook.'},
+      {title:'Cover 2, Explained',details:['in Cover 2, two safeties each guard one deep half of the field','the cornerbacks stay short and cover the flats','the weak spots are deep down the middle and the sideline gap between the corner and the safety'],cause:'two deep safeties leave gaps, so smart offenses throw into the seams',make:'In Madden, run a play that attacks Cover 2 (or film one). In your edit, add an arrow or text label pointing at the open spot. Keep it about 30 seconds.'},
+      {title:'Start \'Em or Sit \'Em',details:['in PPR scoring, every catch is worth a point','volume (how many targets or carries a player gets) is more reliable than one big play','the matchup matters: a weak defense makes a start safer'],cause:'players who get the ball a lot score steadier points, so managers trust volume over luck',make:'Make a 30-second "start him or sit him" video about one real player. Give 2 reasons that use ideas from the article.'},
+      {title:'Sound Off: Why Captions Win',details:['many people watch videos with the sound off','captions keep those viewers watching','good captions are short, big and high-contrast'],cause:'viewers who can\'t hear the video leave unless they can read it',make:'Take a 30-second clip and add captions. Keep them short and easy to read.'},
+      {title:'Jump Cuts and Pacing',details:['a jump cut removes pauses and "ums" so the video moves faster','creators cut often to keep energy up','never cut in the middle of a word'],cause:'long pauses lower the energy, so viewers get bored and leave',make:'Record about 45 seconds talking about your favorite team, then cut it down to 30 seconds by removing pauses.'},
+      {title:'Play-by-Play vs. Color',details:['the play-by-play announcer says what is happening: who, what and where','the color commentator explains why it happened','great broadcasts switch between the two'],cause:'fans need both the action and the reason, so broadcasts use two announcers',make:'Record a 30-second commentary over one Madden play. Do both jobs: play-by-play first, then color.'},
+      {title:'The Two-Minute Drill',details:['an incomplete pass or running out of bounds stops the clock','teams spike the ball to stop the clock without using a timeout','a hurry-up offense skips the huddle'],cause:'every second matters late in a half, so teams use plays that stop the clock',make:'Play a two-minute drill in Madden (or film one). Add a voiceover explaining one clock decision.'},
+      {title:'B-Roll: Show, Don\'t Just Tell',details:['B-roll is extra footage that shows what you are talking about','it keeps the viewer\'s eyes busy while you talk','B-roll can hide a jump cut'],cause:'a talking head alone gets boring, so editors cut to B-roll',make:'Make a 30-second video where you talk and cut away to at least 2 B-roll shots.'},
+      {title:'The West Coast Offense',details:['coach Bill Walsh built it with the San Francisco 49ers','it uses short, quick passes almost like an extension of the running game','timing and yards after the catch are the keys'],cause:'short passes are easier to complete, so the offense keeps moving the chains',make:'Make a 30 to 45-second explainer about the West Coast offense with at least one on-screen text graphic.'},
+      {title:'Tell a Story in 60 Seconds',details:['a good recap has three parts: setup, conflict and payoff','highlight shows follow this shape','end on a strong final moment'],cause:'stories with a clear conflict keep people watching to see how it ends',make:'Make a 60-second recap of a real game or a Madden game with a clear setup, conflict and payoff.'},
+    ]},
+};
+const MISSION_SCREENS=new Set(['mission-loading','mission-warmup','mission-read','mission-check','mission-make','mission-show','mission-grading','mission-done']);
+const MISSION_AIM_MIN=10;
+function missionSeries(p){return MISSION_SERIES[(p||{}).id]||null;}
+function missionLogFor(st,ser){return(st.missionLog||[]).filter(m=>m.series===ser.id);}
+function missionNextPart(st,ser){const done=missionLogFor(st,ser).map(m=>m.part);return done.length?Math.max(...done)+1:0;}
+function missionsToday(st){const t=new Date().toDateString();return(st.missionLog||[]).filter(m=>m.date===t).length;}
+function missionDraftKey(p){return p.storageKey+'_mission';}
+function saveMissionDraft(){const p=S.activeProfile;if(!p||!S.mission)return;const{image,...m}=S.mission;try{localStorage.setItem(missionDraftKey(p),JSON.stringify(m));}catch{}}
+function loadMissionDraft(p){try{const m=JSON.parse(localStorage.getItem(missionDraftKey(p))||'null');return m&&m.date===new Date().toDateString()&&!m.saved?m:null;}catch{return null;}}
+function clearMissionDraft(p){try{localStorage.removeItem(missionDraftKey(p));}catch{}}
+function setMission(patch,screen){S.mission={...S.mission,...patch};saveMissionDraft();setState(screen?{screen,error:null}:{});}
+
+// Spaced review: one question from the part done most recently on an earlier
+// day, and one from a part done 3+ days ago (rotating), if there are any.
+function missionWarmupQs(st,ser){
+  const today=new Date().toDateString(),dayN=d=>Math.round((new Date(today)-new Date(d))/86400000);
+  const past=missionLogFor(st,ser).filter(m=>m.date!==today&&(m.check||[]).length);
+  if(!past.length)return[];
+  const out=[],recent=past[past.length-1],seed=past.length;
+  out.push({...recent.check[seed%recent.check.length],from:recent.title});
+  const older=past.filter(m=>m!==recent&&dayN(m.date)>=3);
+  if(older.length){const o=older[seed%older.length];out.push({...o.check[(seed+1)%o.check.length],from:o.title});}
+  return out.map(q=>({q:q.q,answer:q.answer,from:q.from}));
+}
+
+function buildMissionTextPrompt(p,ser,part,idx,level,prevTitle){
+  const art=ser.kind==='art';
+  return`${art?`Write part ${idx+1} of 10 of a story series for ${p.name}, age ${p.age}.`:`Write article ${idx+1} of 10 in a series called "${ser.title}" for ${p.name}, age ${p.age}.`}
+SERIES: ${ser.world}
+${prevTitle?`Last time: "${prevTitle}". ${art?'Open with one sentence that reminds the reader what happened last time.':''}`:''}
+THIS ${art?'PART':'ARTICLE'}: "${part.title}"
+${art?`The reader will draw this place in pixel art afterwards, so describe it so it can be pictured. Each of these details must appear plainly in its own sentence, spread through the middle of the story (not all in the first paragraph):`:`The article must clearly explain each of these ideas, each in its own paragraph, with an example:`}
+${part.details.map(d=>'- '+d).join('\n')}
+Cause and effect that must be stated clearly: ${part.cause}.
+${art?'End with a small hook that makes the reader want the next part.':`End with one short paragraph called "Your turn" that connects the ideas to making a video. Do not give step-by-step menu instructions for any app.`}
+${readingSpec(level,p)}
+- Sentences: ${p.sentenceComplexity}
+Length: about ${ser.words} words. Use short paragraphs separated by blank lines. Plain text only: no title line, no headings, no markdown.`;
+}
+function buildMissionQuestionsPrompt(text,part,ser){
+  return`Write 2 short-answer questions about this ${ser.kind==='art'?'story':'article'}. The reader types the answer from memory, without choices.
+Question 1: asks about one of these details, worded so the exact answer is stated in the text: ${part.details.join('; ')}.
+Question 2: a "why" question about this cause and effect: ${part.cause}.
+Each answer must be fully supported by the text and short (a few words to one sentence).
+TEXT:
+---
+${text}
+---
+Return ONLY JSON: {"questions":[{"q":"...","answer":"...","skill":"${ser.kind==='art'?'setting':'info_explicit'}"},{"q":"...","answer":"...","skill":"cause_effect"}]}`;
+}
+async function gradeMissionAnswer(q,answer,userAnswer,text){
+  const raw=await callClaude([{role:'user',content:`A child typed an answer from memory. Decide if it shows they understood.
+QUESTION: ${q}
+CORRECT ANSWER: ${answer}
+CHILD'S ANSWER: ${userAnswer}
+${text?`TEXT IT CAME FROM:\n---\n${text}\n---\n`:''}Be fair: spelling mistakes, short answers and other wording are fine if the meaning matches. A vague answer that could fit anything, or a wrong detail, is not correct.
+Return ONLY JSON: {"correct":true|false,"feedback":"one short friendly sentence"}`}],'You grade children\'s short answers. Return only valid JSON.',600);
+  const r=parseJsonLoose(raw);
+  if(!r||typeof r.correct!=='boolean')throw new Error('Could not check that answer. Tap Check again.');
+  return r;
+}
+
+async function startMission(extra){
+  const p=S.activeProfile,st=S.persistedState,ser=missionSeries(p);if(!ser)return;
+  const idx=missionNextPart(st,ser),part=ser.parts[idx];if(!part)return;
+  S.focusLeaves=0;S.focusAwayMs=0;S.focusAwayAt=null;S.focusPaused=null;S.focusWasFS=false;
+  if(p.focusMode)focusEnterFullscreen();
+  S.mission={date:new Date().toDateString(),series:ser.id,part:idx,title:part.title,extra:!!extra,warmup:missionWarmupQs(st,ser),wi:0,check:[],ci:0,points:5};
+  setState({screen:'mission-loading',loadingMsg:ser.kind==='art'?`Writing Part ${idx+1}: ${part.title}…`:`Writing article ${idx+1}: ${part.title}…`,error:null,pageKey:null,pageIdx:0,checkpoint:null,checkpointShow:false,checkpointDone:false,checkpointMsg:null});
+  try{
+    const prev=idx>0?ser.parts[idx-1].title:null;
+    const draft=await callClaude([{role:'user',content:buildMissionTextPrompt(p,ser,part,idx,st.readingLevel,prev)}],ser.kind==='art'?'You are a skilled children\'s fiction writer.':'You are a skilled sports and media writer for young readers.',6000,STORY_THINK);
+    setState({loadingMsg:'Checking it over…'});
+    const text=(await proofread(draft.trim())).trim();
+    setState({loadingMsg:'Getting your questions ready…'});
+    let qs=null;
+    for(let i=0;i<2&&!qs;i++){const r=parseJsonLoose(await callClaude([{role:'user',content:buildMissionQuestionsPrompt(text,part,ser)}],'You write reading questions for children. Return only valid JSON.',1500));if(r&&Array.isArray(r.questions)&&r.questions.length>=2&&r.questions.every(q=>q.q&&q.answer))qs=r.questions.slice(0,2);}
+    if(!qs)throw new Error('Could not write the questions. Please try again.');
+    S.mission={...S.mission,text,words:text.split(/\s+/).filter(Boolean).length,qs:qs.map(q=>({q:q.q,answer:q.answer,skill:q.skill||null})),tries:[0,0]};
+    const w=S.mission.warmup.length>0;
+    setMission(w?{}:{readStartedAt:Date.now()},w?'mission-warmup':'mission-read');
+  }catch(err){S.mission=null;clearMissionDraft(p);setState({screen:'home',error:`Mission failed: ${err.message}`});}
+}
+
+function missionHdr(sub){const m=S.mission||{},ser=missionSeries(S.activeProfile)||{};return`<div class="session-hdr"><div><h2>${ser.kind==='video'?'🎬':'🎨'} ${eh(m.title||'')}</h2><span class="tag tag-accent">${eh(ser.title||'')} · Part ${(m.part||0)+1} of ${(ser.parts||[]).length}</span>${m.extra?' <span class="tag tag-success">Bonus part</span>':''}</div><div class="text-muted text-sm">${sub}</div></div>`;}
+function missionStepDots(n){return`<div class="text-xs text-muted mb10">${['Read','Check','Make','Show'].map((s,i)=>i===n?`<strong style="color:var(--text)">${s}</strong>`:s).join(' → ')}</div>`;}
+function missionAnswerCard(q,idPrefix,msg,showAnswer){
+  const m=S.mission;
+  return`<div class="card"><div class="bold mb12">${eh(q.q)}</div>${showAnswer?`<div class="answer-box mb10"><span class="text-muted">Answer: </span>${eh(q.answer)}</div><button class="btn btn-primary btn-full btn-lg" id="${idPrefix}NextBtn">Next →</button>`:`<input type="text" id="${idPrefix}Input" value="${ea(m.typed||'')}" placeholder="Type your answer" autocomplete="off"><button class="btn btn-primary btn-full btn-lg mt10" id="${idPrefix}CheckBtn" ${S.gradingLoading?'disabled':''}>${S.gradingLoading?'Checking…':'Check →'}</button>`}${msg?`<div class="${msg.ok?'answer-box':'error-box'} mt10">${eh(msg.text)}</div>`:''}${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}</div>`;
+}
+function renderMissionLoading(){return renderLoading();}
+function renderMissionWarmup(){
+  const m=S.mission,q=m.warmup[m.wi];
+  return missionHdr('Warm-up')+`<p class="text-muted mb10">🧠 Quick memory warm-up from <strong>${eh(q.from)}</strong>. No peeking: just remember.</p>`+missionAnswerCard(q,'mw',m.wmsg,m.wshow);
+}
+function renderMissionRead(){
+  const m=S.mission,ser=missionSeries(S.activeProfile);
+  return missionHdr(`About ${Math.max(2,Math.round(m.words/180))} minutes`)+missionStepDots(0)+pagedStory('mission',m.text,`<button class="btn btn-primary btn-full btn-lg" id="missionReadDoneBtn">I've read it →</button>`,'')+(ser.kind==='art'?`<p class="text-xs text-muted mt8">Read closely: afterwards you'll draw this place from memory.</p>`:'');
+}
+function renderMissionCheck(){
+  const m=S.mission,q=m.qs[m.ci];
+  return missionHdr(`Question ${m.ci+1} of 2`)+missionStepDots(1)+(m.cmsg&&!m.cmsg.ok&&!m.cshow?`<details class="mb10" open><summary class="history-story-toggle">📖 Look back at the text</summary><div class="history-story">${eh(m.text)}</div></details>`:'')+missionAnswerCard(q,'mc',m.cmsg,m.cshow);
+}
+function renderMissionMake(){
+  const m=S.mission,ser=missionSeries(S.activeProfile),part=ser.parts[m.part];
+  const mins=Math.floor((Date.now()-(m.makeStartedAt||Date.now()))/60000),up=mins>=MISSION_AIM_MIN;
+  clearTimeout(S._makeT);S._makeT=setTimeout(()=>{if(S.screen==='mission-make')render();},30000);
+  const limits=ser.kind==='art'?`<li>A <b>64 × 64</b> canvas in Pixilart</li><li><b>6 colors</b> or fewer</li><li>At least <b>3 details the story described</b>, plus one character</li>`:`<li>Use ${eh(ser.tool)}</li><li>Write your script first: <b>3 or more sentences</b></li><li>Use at least <b>one idea from the article</b></li>`;
+  return missionHdr('Make')+missionStepDots(2)+`<div class="card mb12"><h3 class="mb8">Your mission</h3><p class="mb10">${eh(part.make)}</p><ul class="rules-list" style="text-align:left;">${limits}</ul><p class="text-xs text-muted mt8">${ser.kind==='art'?'The details are NOT listed here on purpose. Remember them from the story, or look back below.':'Look back at the article below if you need it.'}</p></div>
+  <div class="card card-sm mb12" style="text-align:center;">${up?`<strong>⏰ Time's up! Hand in what you have.</strong><div class="text-xs text-muted mt4">It doesn't have to be finished. You can keep improving it in the next part.</div>`:`⏱ ${mins} min so far · aim for about ${MISSION_AIM_MIN}`}</div>
+  <details class="mb12"><summary class="history-story-toggle">📖 Look back at the ${ser.kind==='art'?'story':'article'}</summary><div class="history-story">${eh(m.text)}</div></details>
+  <button class="btn btn-primary btn-full btn-lg" id="missionMadeBtn">I'm ready to hand it in →</button>`;
+}
+function renderMissionShow(){
+  const m=S.mission,ser=missionSeries(S.activeProfile),art=ser.kind==='art';
+  const img=m.image?`<img src="${m.image.dataUrl}" alt="your work" style="max-width:100%;max-height:260px;image-rendering:pixelated;border-radius:8px;display:block;margin:8px auto;">`:'';
+  return missionHdr('Show')+missionStepDots(3)+`<div class="card mb12">
+  <label>${art?'Upload your picture (export a PNG from Pixilart, or take a screenshot)':'Upload a screenshot of your edit (optional but worth bonus stars)'}</label>
+  <input type="file" id="missionFile" accept="image/*">${img}
+  ${art?`<label class="mt12">Tell us about your picture. Which details from the story did you put in, and where are they?</label><textarea id="missionAbout" rows="4" placeholder="The purple and gold sand is at the bottom…">${eh(m.about||'')}</textarea>`
+  :`<label class="mt12">Paste or type your script (3 or more sentences)</label><textarea id="missionScript" rows="5">${eh(m.script||'')}</textarea>
+  <label class="mt12">Which idea from the article did you use, and why does it work?</label><textarea id="missionAbout" rows="3">${eh(m.about||'')}</textarea>
+  <label class="mt12">Riverside recording name (if you used Riverside)</label><input type="text" id="missionRec" value="${ea(m.recording||'')}" autocomplete="off">`}
+  ${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}
+  <button class="btn btn-primary btn-full btn-lg mt12" id="missionHandInBtn">Hand it in →</button></div>`;
+}
+function renderMissionGrading(){return`<div class="loading-center"><div class="spinner"></div><p>Looking at your work…</p></div>`;}
+function renderMissionDone(){
+  const m=S.mission,p=S.activeProfile,st=S.persistedState,ser=missionSeries(p),r=m.review||{};
+  const next=ser.parts[m.part+1],canMore=!!next&&m.saved&&missionsToday(st)<2;
+  return`<div class="card text-center" style="padding:28px 20px;"><h2 class="mb8">Mission complete! ${'⭐'.repeat(r.stars||1)}</h2><div class="pts-earned">+${m.points} points</div>
+  ${r.feedback?`<p class="mt12" style="text-align:left;">${eh(r.feedback)}</p>`:''}
+  ${(r.detailsFound||[]).length?`<p class="text-sm text-muted mt8" style="text-align:left;">Story details spotted: ${eh(r.detailsFound.join(', '))}</p>`:''}
+  <div class="mt16">${canMore?`<button class="btn btn-warning btn-lg btn-full mb8" id="missionMoreBtn">Keep going → Part ${m.part+2}: ${eh(next.title)}</button>`:next?`<p class="text-sm text-muted mb8">Part ${m.part+2} unlocks tomorrow.</p>`:`<p class="text-sm mb8">🏁 You finished the whole series!</p>`}
+  <button class="btn btn-primary btn-lg btn-full" id="missionHomeBtn" ${m.saved?'':'disabled'}>${m.saved?'✓ Saved — Done':'Saving…'}</button></div></div>`;
+}
+function renderMissionCard(){
+  const p=S.activeProfile,st=S.persistedState,ser=missionSeries(p);if(!ser)return'';
+  const idx=missionNextPart(st,ser),part=ser.parts[idx],n=missionsToday(st),draft=loadMissionDraft(p);
+  let body;
+  if(draft&&draft.text)body=`<button class="btn btn-warning btn-lg" id="missionResumeBtn">Resume: ${eh(draft.title)} →</button>`;
+  else if(!part)body=`<p class="text-sm">🏁 Series finished! A new one is on the way.</p>`;
+  else if(n>=2)body=`<p class="text-sm text-muted">Done for today. Part ${idx+1}: <strong>${eh(part.title)}</strong> unlocks tomorrow.</p>`;
+  else body=`<p class="mb10">Part ${idx+1} of ${ser.parts.length}: <strong>${eh(part.title)}</strong></p><button class="btn btn-warning btn-lg" id="missionStartBtn">${n?'Bonus: keep going →':'Start mission →'}</button> <span class="text-xs text-muted">About 20 minutes: read, check, make, show</span>`;
+  return`<div class="card mb12" style="border:2px solid var(--warning,#f59e0b);"><h3 class="mb8">${ser.kind==='video'?'🎬':'🎨'} Mission: ${eh(ser.title)}</h3>${body}</div>`;
+}
+
+async function handleMissionAnswer(kind){
+  const m=S.mission,isW=kind==='w',q=isW?m.warmup[m.wi]:m.qs[m.ci];
+  const ua=val(isW?'mwInput':'mcInput').trim();if(!ua){alert('Type an answer first!');return;}
+  S.gradingLoading=true;S.mission.typed=ua;setState({error:null});
+  let r;
+  try{r=await gradeMissionAnswer(q.q,q.answer,ua,isW?null:m.text);}
+  catch(e){S.gradingLoading=false;setState({error:e.message});return;}
+  S.gradingLoading=false;S.mission.typed='';
+  if(isW){
+    const wres=[...(m.wres||[]),{q:q.q,correct:r.correct,userAnswer:ua}];
+    setMission({wres,points:m.points+(r.correct?5:0),wmsg:{ok:r.correct,text:r.correct?`✓ ${r.feedback} (+5)`:`Not quite. ${r.feedback}`},wshow:true});
+  }else{
+    const tries=[...m.tries];tries[m.ci]++;
+    if(r.correct){
+      const pts=tries[m.ci]===1?10:5;
+      setMission({tries,points:m.points+pts,check:[...m.check,{q:q.q,answer:q.answer,skill:q.skill,userAnswer:ua,correct:true,tries:tries[m.ci]}],cmsg:{ok:true,text:`✓ ${r.feedback} (+${pts})`},cshow:true});
+    }else if(tries[m.ci]<2){
+      setMission({tries,cmsg:{ok:false,text:`Not quite. ${r.feedback} Look back at the text and try once more.`}});
+    }else{
+      setMission({tries,check:[...m.check,{q:q.q,answer:q.answer,skill:q.skill,userAnswer:ua,correct:false,tries:2}],cmsg:{ok:false,text:'Here is the answer. Read it, then keep going.'},cshow:true});
+    }
+  }
+}
+function handleMissionNext(kind){
+  const m=S.mission;
+  if(kind==='w'){
+    if(m.wi+1<m.warmup.length)setMission({wi:m.wi+1,wmsg:null,wshow:false});
+    else{setMission({wmsg:null,wshow:false,readStartedAt:Date.now()},'mission-read');}
+  }else{
+    if(m.ci+1<m.qs.length)setMission({ci:m.ci+1,cmsg:null,cshow:false});
+    else{focusExitFullscreen();setMission({cmsg:null,cshow:false,makeStartedAt:Date.now()},'mission-make');}
+  }
+}
+function prepMissionImage(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      const w=img.naturalWidth,h=img.naturalHeight,big=Math.max(w,h),small=big<400;
+      // Tiny pixel art is scaled UP with hard edges so the details can be seen.
+      const scale=small?Math.max(1,Math.floor(512/big)):Math.min(1,1200/big);
+      const c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);
+      const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingEnabled=!small;x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      const mediaType=small?'image/png':'image/jpeg';
+      res({dataUrl:c.toDataURL(mediaType,0.85),mediaType});
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Could not open that picture. Try a PNG or a screenshot.'));};
+    img.src=url;
+  });
+}
+function buildMissionReviewPrompt(p,ser,part,m){
+  const art=ser.kind==='art';
+  return`${p.name} (age ${p.age}) just finished a mission. He read ${art?'a story part':'an article'}, then ${art?'drew the place in pixel art (a tiny 64 × 64 canvas, so shapes are rough)':'made a short video'}.
+MISSION: ${part.make}
+THE TEXT HE READ:
+---
+${m.text}
+---
+${art?`DETAILS THE STORY DESCRIBED: ${part.details.join('; ')}`:`KEY IDEAS IN THE ARTICLE: ${part.details.join('; ')}`}
+${art?`WHAT HE SAYS IS IN HIS PICTURE: ${m.about||'(nothing written)'}`:`HIS SCRIPT: ${m.script||'(none)'}\nWHICH IDEA HE USED AND WHY IT WORKS: ${m.about||'(nothing written)'}`}
+${m.image?'His work is the attached image.':'He did not upload an image.'}
+Judge how well the work uses the reading, not artistic skill. ${art?'Count a story detail as found if it shows in the picture OR he correctly names where it is.':'Check that the script really applies an idea from the article and that his explanation of why it works matches the article.'}
+stars: 3 = clearly uses the reading (${art?'3+ story details':'an article idea applied and explained correctly'}), 2 = partly, 1 = little connection to the reading.
+Return ONLY JSON: {"stars":1|2|3,"detailsFound":["short names of ${art?'story details':'article ideas'} he used"],"feedback":"2-3 short sentences to ${p.name}: one specific thing he did well that ties to the text, then one thing to try next time. Friendly, no gushing."}`;
+}
+async function handleMissionHandIn(){
+  const p=S.activeProfile,ser=missionSeries(p),m=S.mission,part=ser.parts[m.part],art=ser.kind==='art';
+  m.about=val('missionAbout').trim();if(!art){m.script=val('missionScript').trim();m.recording=val('missionRec').trim();}
+  if(art&&!m.image){setState({error:'Upload your picture first.'});return;}
+  if(!art&&m.script.split(/[.!?]+/).filter(s=>s.trim().length>3).length<3){setState({error:'Your script needs at least 3 sentences.'});return;}
+  if(m.about.length<15){setState({error:'Tell us a little more in the box about your work.'});return;}
+  m.makeMins=Math.round((Date.now()-(m.makeStartedAt||Date.now()))/6000)/10;
+  setMission({},'mission-grading');
+  try{
+    const content=[...(m.image?[{type:'image',source:{type:'base64',media_type:m.image.mediaType,data:m.image.dataUrl.split(',')[1]}}]:[]),{type:'text',text:buildMissionReviewPrompt(p,ser,part,m)}];
+    const r=parseJsonLoose(await callClaude([{role:'user',content}],'You review children\'s creative work kindly and honestly. Return only valid JSON.',1200));
+    if(!r||!r.stars)throw new Error('Could not review it. Tap Hand it in again.');
+    const stars=Math.max(1,Math.min(3,Math.round(r.stars)));
+    S.mission={...S.mission,review:{stars,detailsFound:Array.isArray(r.detailsFound)?r.detailsFound.slice(0,6):[],feedback:String(r.feedback||'')},points:m.points+10+stars*5};
+    setMission({},'mission-done');
+    saveMission();
+  }catch(e){setState({screen:'mission-show',error:e.message});}
+}
+async function saveMission(){
+  const p=S.activeProfile,m=S.mission;
+  let st=S.persistedState;
+  try{const b=await freshestState(p);const patch={};SETTINGS_FIELDS.forEach(k=>{if(b[k]!==undefined)patch[k]=b[k];});st={...st,...patch};}catch{}
+  const todayStr=m.date;
+  let streak=st.consecutiveStreak||0;
+  if(!st.lastSessionDate)streak=1;
+  else if(st.lastSessionDate!==todayStr){const diff=Math.round((new Date(todayStr)-new Date(st.lastSessionDate))/86400000);streak=diff===1?streak+1:1;}
+  const entry={date:todayStr,at:Date.now(),series:m.series,part:m.part,title:m.title,extra:!!m.extra,appVersion:APP_VERSION,
+    words:m.words,readSecs:m.readSecs??null,warmup:m.wres||[],check:m.check,makeMins:m.makeMins??null,
+    stars:(m.review||{}).stars||null,detailsFound:(m.review||{}).detailsFound||[],feedback:(m.review||{}).feedback||'',
+    about:m.about||'',script:m.script||null,recording:m.recording||null,hasImage:!!m.image,points:m.points,
+    focusLeaves:S.focusLeaves||0,focusAwaySecs:Math.round((S.focusAwayMs||0)/1000),text:m.text};
+  const ns={...st,points:(st.points||0)+m.points,missionLog:[...(st.missionLog||[]),entry].slice(-60),
+    lastSessionDate:todayStr,sessionsCompletedToday:st.lastSessionDate===todayStr?(st.sessionsCompletedToday||0)+1:1,consecutiveStreak:streak};
+  const stamped={...ns,_savedAt:Date.now()};
+  try{localStorage.setItem(p.storageKey,JSON.stringify(stamped));}catch(e){console.error('Save failed',e);}
+  S.persistedState=stamped;S.mission={...S.mission,saved:true};clearMissionDraft(p);
+  S.syncStatus='saving';render();
+  pushToSupabase(p.id,stamped).then(()=>{S.syncStatus='ok';}).catch(()=>{S.syncStatus='failed';});
+}
+function resumeMission(){
+  const p=S.activeProfile,d=loadMissionDraft(p);if(!d||!d.text)return;
+  S.mission=d;
+  // A picture isn't kept in the draft, so a resumed Show step asks for it again.
+  const screen=d.makeStartedAt?'mission-make':d.readSecs!=null?'mission-check':(d.readStartedAt||!d.warmup.length)?'mission-read':'mission-warmup';
+  if(p.focusMode&&screen!=='mission-make')focusEnterFullscreen();
+  setState({screen,error:null,pageKey:null,pageIdx:0});
+}
+function bindMissionEvents(){
+  on('missionStartBtn','click',e=>{e.currentTarget.disabled=true;startMission(missionsToday(S.persistedState)>0);});
+  on('missionResumeBtn','click',resumeMission);
+  on('mwCheckBtn','click',()=>handleMissionAnswer('w'));
+  on('mcCheckBtn','click',()=>handleMissionAnswer('c'));
+  ['mwInput','mcInput'].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('keydown',e=>{if(e.key==='Enter')handleMissionAnswer(id==='mwInput'?'w':'c');});if(!S.gradingLoading)setTimeout(()=>el.focus(),0);}});
+  on('mwNextBtn','click',()=>handleMissionNext('w'));
+  on('mcNextBtn','click',()=>handleMissionNext('c'));
+  on('missionReadDoneBtn','click',()=>{const m=S.mission;setMission({readSecs:Math.round((Date.now()-(m.readStartedAt||Date.now()))/1000),ci:0,cmsg:null,cshow:false},'mission-check');});
+  on('missionMadeBtn','click',()=>setMission({},'mission-show'));
+  [['missionAbout','about'],['missionScript','script'],['missionRec','recording']].forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{S.mission[k]=el.value;saveMissionDraft();});});
+  on('missionFile','change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{S.mission.image=await prepMissionImage(f);setState({error:null});}catch(err){setState({error:err.message});}});
+  on('missionHandInBtn','click',e=>{e.currentTarget.disabled=true;handleMissionHandIn();});
+  on('missionMoreBtn','click',e=>{e.currentTarget.disabled=true;startMission(true);});
+  on('missionHomeBtn','click',()=>{if(S.mission&&S.mission.saved){S.mission=null;setState({screen:'home'});}});
+}
 
 // ─── Boot ─────────────────────────────────────────────────────────────────────
 (async function boot(){

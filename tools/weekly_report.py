@@ -106,4 +106,19 @@ for cid, (name, focus) in KIDS.items():
         low = [h["date"] for h in v2 if h.get("rT") and h["rC"] / h["rT"] < 0.6]
         if low:
             print(f"FLAG: sessions under 60% reading: {', '.join(low)}")
+    # Missions (Read -> Make -> Show): kept in their own log, not in sessionHistory
+    ms = [m for m in st.get("missionLog", []) if datetime.datetime.strptime(m["date"], "%a %b %d %Y") >= week_ago.replace(hour=0, minute=0)]
+    if ms:
+        chk = [c for m in ms for c in m.get("check", [])]
+        wu = [w for m in ms for w in m.get("warmup", [])]
+        print(f"Missions this week: {len(ms)} ({sum(1 for m in ms if m.get('extra'))} bonus parts) | questions right: {pct(sum(c.get('correct', False) for c in chk), len(chk))}"
+              + (f" | memory warm-ups right: {pct(sum(w.get('correct', False) for w in wu), len(wu))}" if wu else ""))
+        for m in ms:
+            wpm = round(m["words"] / (m["readSecs"] / 60)) if m.get("readSecs") and m.get("words") else None
+            line = f"  {m['date']} Part {m['part'] + 1} {m['title']}: {'*' * (m.get('stars') or 0)} stars, made in {m.get('makeMins')} min"
+            if wpm:
+                line += f", read at {wpm} wpm" + (" (FLAG: likely skimmed)" if wpm > FAST_WPM[cid] else "")
+            if m.get("recording"):
+                line += f", Riverside recording: {m['recording']}"
+            print(line)
     print()
