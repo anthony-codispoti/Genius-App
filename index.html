@@ -395,7 +395,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-06f';
+const APP_VERSION='v2026-12-08a';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -487,7 +487,38 @@ function applyRemoteIfStillNewer(p,remote){
   render();
   return true;
 }
+// Never let a push erase finished work. A device holding an older copy (a
+// second device, or one left open) used to upload that copy whole and wipe
+// sessions and Missions another device had already saved to the cloud (Dec 2026:
+// Valentino's Missions vanished this way). Before every push, read the cloud
+// copy and carry over any session or Mission newer than this copy's last one,
+// with its points, then also write the result back to this device.
+function keepCloudWork(local,remote){
+  if(!local||!remote)return local;
+  const sk=h=>`${h.date}|${h.score}|${h.pointsEarned}|${h.storyWords||''}`;
+  const lh=local.sessionHistory||[],have=new Set(lh.map(sk));
+  const lLast=lh.length?new Date(lh[lh.length-1].date):null;
+  const addS=(remote.sessionHistory||[]).filter(h=>!have.has(sk(h))&&(!lLast||new Date(h.date)>=lLast));
+  const lm=local.missionLog||[],haveM=new Set(lm.map(m=>m.at));
+  const lmLast=Math.max(0,...lm.map(m=>m.at||0));
+  const addM=(remote.missionLog||[]).filter(m=>m.at&&!haveM.has(m.at)&&m.at>=lmLast);
+  if(!addS.length&&!addM.length)return local;
+  const pts=addS.reduce((a,h)=>a+(h.pointsEarned||0),0)+addM.reduce((a,m)=>a+(m.points||0),0);
+  const out={...local,points:(local.points||0)+pts};
+  if(addS.length)out.sessionHistory=[...lh,...addS].sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(-30);
+  if(addM.length)out.missionLog=[...lm,...addM].sort((a,b)=>(a.at||0)-(b.at||0)).slice(-60);
+  const days=[local.lastSessionDate,remote.lastSessionDate].filter(Boolean);
+  if(days.length){const last=days.sort((a,b)=>new Date(a)-new Date(b)).pop();if(last!==local.lastSessionDate){out.lastSessionDate=last;out.sessionsCompletedToday=remote.sessionsCompletedToday;out.consecutiveStreak=remote.consecutiveStreak;}}
+  return out;
+}
 async function pushToSupabase(childId,state){
+  try{
+    const g=await fetch(`${SB_URL}/rest/v1/child_state?child_id=eq.${childId}&select=state`,{headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`}});
+    if(g.ok){const d=await g.json();const remote=d&&d[0]&&d[0].state;const kept=keepCloudWork(state,remote);
+      if(kept!==state){state=kept;const p=PROFILES[childId];
+        if(p){try{localStorage.setItem(p.storageKey,JSON.stringify(state));}catch{}
+          if(S.activeProfile&&S.activeProfile.id===childId&&S.persistedState){S.persistedState={...S.persistedState,...state};}}}}
+  }catch{}
   const r=await fetch(`${SB_URL}/rest/v1/child_state`,{
     method:'POST',
     headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
