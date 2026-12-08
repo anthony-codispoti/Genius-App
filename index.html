@@ -395,7 +395,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-08a';
+const APP_VERSION='v2026-12-08b';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -511,7 +511,16 @@ function keepCloudWork(local,remote){
   if(days.length){const last=days.sort((a,b)=>new Date(a)-new Date(b)).pop();if(last!==local.lastSessionDate){out.lastSessionDate=last;out.sessionsCompletedToday=remote.sessionsCompletedToday;out.consecutiveStreak=remote.consecutiveStreak;}}
   return out;
 }
-async function pushToSupabase(childId,state){
+// One push at a time per child, so a push always reads the cloud copy the
+// previous push wrote. Two at once could land in either order and the older
+// copy could win.
+const pushQueue={};
+function pushToSupabase(childId,state){
+  const run=(pushQueue[childId]||Promise.resolve()).catch(()=>{}).then(()=>pushNow(childId,state));
+  pushQueue[childId]=run;
+  return run;
+}
+async function pushNow(childId,state){
   try{
     const g=await fetch(`${SB_URL}/rest/v1/child_state?child_id=eq.${childId}&select=state`,{headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`}});
     if(g.ok){const d=await g.json();const remote=d&&d[0]&&d[0].state;const kept=keepCloudWork(state,remote);
@@ -543,7 +552,12 @@ function hasUnsyncedSessions(local,remote){
 async function pullFromSupabase(p){
   try{
     const localRaw=localStorage.getItem(p.storageKey);
-    const local=localRaw?JSON.parse(localRaw):null;
+    let local=localRaw?JSON.parse(localRaw):null;
+    // If this device's storage write failed (e.g. storage full), the copy in
+    // memory is newer than the stored one. Use it, or a stale stored copy gets
+    // re-pushed over work this device just finished (Valentino, Dec 2026).
+    const mem=S.activeProfile&&S.activeProfile.id===p.id?S.persistedState:null;
+    if(mem&&(mem._savedAt||0)>((local&&local._savedAt)||0))local=mem;
     const localTime=local?local._savedAt||0:0;
     const r=await fetch(`${SB_URL}/rest/v1/child_state?child_id=eq.${p.id}&select=state`,{
       headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`}
@@ -553,7 +567,8 @@ async function pullFromSupabase(p){
     if(!data||!data[0])return null;
     const remote=data[0].state;
     const remoteTime=remote._savedAt||0;
-    if(remoteTime<=localTime||hasUnsyncedSessions(local,remote)){
+    if(remoteTime===localTime&&!hasUnsyncedSessions(local,remote))return null; // same copy: nothing to send
+    if(remoteTime<localTime||hasUnsyncedSessions(local,remote)){
       // Local's WHOLE-STATE timestamp is newer, but that only proves this
       // device's GAMEPLAY progress is newer — not its SETTINGS. A parent's
       // settings change made on another device can carry an older timestamp
