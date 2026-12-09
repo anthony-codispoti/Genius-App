@@ -401,7 +401,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-09a';
+const APP_VERSION='v2026-12-09b';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -3092,6 +3092,12 @@ function renderMissionMake(){
   <details class="mb12"><summary class="history-story-toggle">📖 Look back at the ${ser.kind==='art'?'story':'lesson'}</summary><div class="history-story">${eh(m.text)}</div></details>
   ${all?renderMissionProof(ser):`<button class="btn btn-primary btn-full btn-lg" disabled>Finish all ${list.length} steps to complete the mission</button>`}`+renderMissionHelp('make');
 }
+// Praise first, then the gentle step toward mastery (Anthony, Dec 9 2026:
+// "really encouraging for both of them").
+function feedbackHtml(f,foot){
+  if(!f.praise&&!f.next)return f.reason?`<p class="mt12" style="text-align:left;">${eh(f.reason)}</p>`:'';
+  return`<div class="mt12" style="text-align:left;border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+  ${f.praise?`<p class="mb8">🌟 ${eh(f.praise)}</p>`:''}${f.next?`<p class="mb0">🎯 ${eh(f.next)}</p>`:''}${foot?`<p class="text-xs text-muted mt8 mb0">${eh(foot)}</p>`:''}</div>`;}
 function renderMissionProof(ser){
   const m=S.mission,art=ser.kind==='art',pr=m.proofResult,fails=(m.proofTries||[]).filter(t=>!t.pass).length;
   const img=m.image?`<img src="${m.image.dataUrl}" alt="your proof" style="max-width:100%;max-height:240px;image-rendering:${art?'pixelated':'auto'};border-radius:8px;display:block;margin:8px auto;">`:'';
@@ -3099,7 +3105,7 @@ function renderMissionProof(ser){
   <p class="text-sm mb8">${art?'Download your picture from Pixilart (Download, then Download .PNG) and upload it here.':'Take a screenshot that shows what you made in Riverside, and upload it here.'}</p>
   ${art?'':`<p class="text-sm mb8"><b>Your screenshot must show:</b> ${eh(missionProofWant(ser,ser.parts[m.part]))}.</p>`}
   <input type="file" id="missionFile" accept="image/*" ${m.proofLoading?'disabled':''}>${img}
-  ${pr&&!pr.pass?`<div class="error-box mt10">Not yet: ${eh(pr.reason)}</div>`:''}${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}
+  ${pr&&!pr.pass?feedbackHtml(pr,'Almost there! Fix this, then upload a new picture.'):''}${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}
   ${m.proofLoading?waitCountdownHtml():`<button class="btn btn-primary btn-full btn-lg mt10" id="missionProofBtn" ${m.image?'':'disabled'}>Check my work and finish ✓</button>`}
   ${fails>=3&&!m.proofLoading?`<button class="btn btn-secondary btn-full mt8" id="missionProofSkipBtn">The checker is wrong. Finish anyway (a parent will look).</button>`:''}</div>`;
 }
@@ -3113,12 +3119,14 @@ Decide if it shows the task was done. Be fair, not picky: pass it if the main th
 Check it strictly, like the nightly check that later reads his Riverside studio. Every part of "It should show" must be clearly visible in the picture. When a number is asked for, count only what you can actually see, and fail it if there are fewer. Do not guess about things hidden or cut off. Never count chapter titles, the project or edit name, captions or transcript text as text boxes on the video.
 If it fails, he will fix it now and upload a new screenshot, so tell him exactly what is missing and the step that fixes it, using the button names from his steps:
 ${(part.steps||[]).map((x,i)=>`${i+1}. ${x}`).join('\n')}`}
-Return ONLY JSON: {"pass":true|false,"reason":"${ser.kind==='art'?'one short sentence':'one or two short sentences'} to ${p.name}: if it fails, say exactly what is missing${ser.kind==='art'?'':' and how to fix it'}; if it passes, name one thing you can see he did"}`;
+HOW TO TALK TO ${p.name.toUpperCase()}: like a warm coach who is truly proud of him. Pass or fail, start with what he got right. Name the specific things you can actually see he did well and congratulate him sincerely for them (no generic "great job", no gushing, nothing you can't see). Then, gently and as a team ("let's", "we"), say what takes it to mastery.
+Return ONLY JSON: {"pass":true|false,"praise":"1 or 2 short sentences to ${p.name}: the specific things he got right, and a sincere congratulations for them","next":"1 or 2 short, gentle sentences starting 'To master this, let's' or similar: ${ser.kind==='art'?'if it fails, what to add or change so it counts':'if it fails, exactly what is missing and the step that fixes it'}; if it passes, one small thing to try next time to reach mastery"}`;
   try{
     const r=parseJsonLoose(await callClaude([{role:'user',content:[{type:'image',source:{type:'base64',media_type:m.image.mediaType,data:m.image.dataUrl.split(',')[1]}},{type:'text',text:prompt}]}],'You check children\'s work from a picture. Return only valid JSON.',600));
     if(!r||typeof r.pass!=='boolean')throw new Error('Could not check the picture. Try again.');
-    const tries=[...(m.proofTries||[]),{pass:r.pass,reason:String(r.reason||''),at:Date.now()}];
-    S.mission={...S.mission,proofLoading:false,proofTries:tries,proofResult:{pass:r.pass,reason:String(r.reason||'')}};
+    const praise=String(r.praise||'').trim(),nxt=String(r.next||'').trim(),reason=[praise,nxt].filter(Boolean).join(' ')||String(r.reason||'');
+    const tries=[...(m.proofTries||[]),{pass:r.pass,reason,praise,next:nxt,at:Date.now()}];
+    S.mission={...S.mission,proofLoading:false,proofTries:tries,proofResult:{pass:r.pass,reason,praise,next:nxt}};
     if(r.pass)finishMission();else{saveMissionDraft();render();}
   }catch(e){S.mission={...S.mission,proofLoading:false};setState({error:e.message});}
 }
@@ -3126,7 +3134,7 @@ function finishMission(skipped){
   const m=S.mission,ser=missionSeries(S.activeProfile),part=ser.parts[m.part],list=missionChecklist(ser,part);
   if((m.doneList||[]).length<list.length)return;
   const makeMins=Math.round((Date.now()-(m.makeStartedAt||Date.now()))/6000)/10,pr=m.proofResult||{};
-  S.mission={...m,makeMins,proofSkipped:!!skipped,review:{stars:skipped?2:3,detailsFound:[],feedback:skipped?'Finished without a passing check. A parent will take a look.':pr.reason||''},points:m.points+(skipped?15:25)};
+  S.mission={...m,makeMins,proofSkipped:!!skipped,review:{stars:skipped?2:3,detailsFound:[],feedback:skipped?'You finished every step and kept at it. Nice persistence! A parent will look at your picture with you.':pr.reason||'',praise:skipped?'':pr.praise||'',next:skipped?'':pr.next||''},points:m.points+(skipped?15:25)};
   setMission({},'mission-done');saveMission();
 }
 function makeTimerHtml(){const m=S.mission||{},mins=Math.floor((Date.now()-(m.makeStartedAt||Date.now()))/60000);return mins>=MISSION_AIM_MIN?`<strong>⏰ Time's up! Hand in what you have.</strong><div class="text-xs text-muted mt4">It doesn't have to be finished. You can keep improving it in the next part.</div>`:`⏱ ${mins} min so far · aim for about ${MISSION_AIM_MIN}`;}
@@ -3196,7 +3204,7 @@ function renderMissionDone(){
   const m=S.mission,p=S.activeProfile,st=S.persistedState,ser=missionSeries(p),r=m.review||{};
   const next=ser.parts[m.part+1],canMore=!!next&&m.saved&&missionsToday(st)<2;
   return`<div class="card text-center" style="padding:28px 20px;"><h2 class="mb8">Mission complete! ${'⭐'.repeat(r.stars||1)}</h2><div class="pts-earned">+${m.points} points</div>
-  ${r.feedback?`<p class="mt12" style="text-align:left;">${eh(r.feedback)}</p>`:''}
+  ${feedbackHtml(r.praise||r.next?r:{reason:r.feedback})}
   ${m.makeMins!=null?`<p class="text-sm text-muted mt8">All steps done in ${Math.max(1,Math.round(m.makeMins))} min.</p>`:''}
   <div class="mt16">${canMore?`<button class="btn btn-warning btn-lg btn-full mb8" id="missionMoreBtn">Keep going → Part ${m.part+2}: ${eh(next.title)}</button>`:next?`<p class="text-sm text-muted mb8">Part ${m.part+2} unlocks tomorrow.</p>`:`<p class="text-sm mb8">🏁 You finished the whole series!</p>`}
   <button class="btn btn-primary btn-lg btn-full" id="missionHomeBtn" ${m.saved?'':'disabled'}>${m.saved?'✓ Saved — Done':'Saving…'}</button></div></div>`;
@@ -3256,6 +3264,12 @@ function handleMissionNext(kind){
     else{focusExitFullscreen();setMission({cmsg:null,cshow:false,makeStartedAt:Date.now()},'mission-make');}
   }
 }
+// Pixel art is tiny, so a 256px PNG copy goes into the Mission log for the
+// nightly check to look at (art only; skipped if it is unusually large).
+function artThumb(im){
+  if(!im||!im.dataUrl)return null;
+  const d=im.thumb||im.dataUrl;return d.length<=90000?d:null;
+}
 function prepMissionImage(file){
   return new Promise((res,rej)=>{
     const url=URL.createObjectURL(file),img=new Image();
@@ -3267,7 +3281,9 @@ function prepMissionImage(file){
       const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingEnabled=!small;x.drawImage(img,0,0,c.width,c.height);
       URL.revokeObjectURL(url);
       const mediaType=small?'image/png':'image/jpeg';
-      res({dataUrl:c.toDataURL(mediaType,0.85),mediaType});
+      let thumb=null;
+      if(small){const ts=Math.max(1,Math.floor(256/big)),t=document.createElement('canvas');t.width=w*ts;t.height=h*ts;const tx=t.getContext('2d');tx.fillStyle='#ffffff';tx.fillRect(0,0,t.width,t.height);tx.imageSmoothingEnabled=false;tx.drawImage(img,0,0,t.width,t.height);thumb=t.toDataURL('image/png');}
+      res({dataUrl:c.toDataURL(mediaType,0.85),mediaType,thumb});
     };
     img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Could not open that picture. Try a PNG or a screenshot.'));};
     img.src=url;
@@ -3337,7 +3353,8 @@ async function saveMission(){
     words:m.words,readSecs:m.readSecs??null,warmup:m.wres||[],check:m.check,makeMins:m.makeMins??null,
     stars:(m.review||{}).stars||null,detailsFound:(m.review||{}).detailsFound||[],feedback:(m.review||{}).feedback||'',
     about:m.about||'',script:m.script||null,recording:m.recording||null,doneList:m.doneList||null,
-    proof:(m.proofTries||[]).map(({pass,reason,at})=>({pass,reason,at})),proofSkipped:!!m.proofSkipped,rv:(missionSeries(p)||{parts:[]}).parts[m.part]?.rv||null,hasImage:!!m.image,points:m.points,
+    proof:(m.proofTries||[]).map(({pass,reason,at})=>({pass,reason,at})),proofWant:(()=>{const s=missionSeries(p),pt=s&&s.parts[m.part];return pt?missionProofWant(s,pt):null;})(),
+    praise:(m.review||{}).praise||'',next:(m.review||{}).next||'',artImage:missionSeries(p)?.kind==='art'?artThumb(m.image):null,proofSkipped:!!m.proofSkipped,rv:(missionSeries(p)||{parts:[]}).parts[m.part]?.rv||null,hasImage:!!m.image,points:m.points,
     help:(m.help||[]).map(({step,q,a,img})=>({step,q,a,img})),
     focusLeaves:S.focusLeaves||0,focusAwaySecs:Math.round((S.focusAwayMs||0)/1000),text:m.text};
   const ns={...st,points:(st.points||0)+m.points,missionLog:[...(st.missionLog||[]),entry].slice(-60),
