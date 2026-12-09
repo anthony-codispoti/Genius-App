@@ -29,6 +29,12 @@ input[type="range"]{width:100%;accent-color:var(--accent);}
 .divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
 .spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto;}
 @keyframes spin{to{transform:rotate(360deg);}}
+.wait-cd{text-align:center;padding:14px 8px;border:2px solid var(--accent);border-radius:14px;margin-top:10px;}
+.wait-cd svg{display:block;margin:0 auto 8px;}
+.wait-cd .wait-ring{transition:stroke-dashoffset .2s linear;}
+.wait-cd .wait-num{font-size:34px;font-weight:700;fill:var(--text,#fff);}
+.wait-cd.wait-over .wait-ring{animation:spin 1.2s linear infinite;transform-origin:60px 60px;}
+.wait-cd p{margin:4px 0;}
 .loading-center{text-align:center;padding:60px 20px;}
 .loading-center p{margin-top:14px;color:var(--text2);}
 /* Story */
@@ -395,7 +401,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-08b';
+const APP_VERSION='v2026-12-09a';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -2895,14 +2901,14 @@ const MISSION_SERIES={
         check:[{q:'Which animation setting makes text animate as it appears: In or Out?',answer:'In',accept:[' in ']},{q:'Name one effect that makes text easier to read.',answer:'Shadow, outline or background',accept:['shadow','outline','background']}],
         make:'Add a title at the start of your video and a label at the big moment.',
         done:['Added a title at the start','Added a label at the big moment','Gave the text an effect and an animation'],
-        proof:'a Riverside edit with text added on top of the video',rv:'an edit updated today with at least 2 text overlays'},
+        proof:'a Riverside edit with AT LEAST 2 separate text boxes he added (a title and a label). They can show as 2 text clips on the timeline, or text on the video picture. Chapter titles, the project or edit name, captions and transcript text do NOT count as text boxes',rv:'an edit updated today with at least 2 text overlays'},
       {title:'Add Music',
         steps:['Open your edit in the editor.','Move the playhead to where the music should start.','In the editor toolbar on the right, click Audio.','Search for a song, or filter by mood, style or genre. Click the play icon to preview one.','Click the plus icon next to the song to add it to your timeline.','Click and drag the edges of the song on the timeline to make it longer or shorter.'],
         tips:['Pick music that matches the moment: hype for a big play, calm for a recap.','If you post a video with Riverside music to YouTube, you must credit the song in the description.'],
         check:[{q:'Which button in the toolbar opens the music?',answer:'Audio',accept:['audio']},{q:'How do you make a song shorter on the timeline?',answer:'Drag its edges',accept:['drag','edge']}],
         make:'Add a song under your highlight that fits the play, and make it end when the video ends.',
         done:['Previewed at least 3 songs','Added one with the plus icon','Made it end when the video ends'],
-        proof:'a Riverside edit with a music track on the timeline',rv:'an edit updated today with a music track'},
+        proof:'a Riverside edit with a separate music track on the timeline (its own audio row, not just the sound of the video itself)',rv:'an edit updated today with a music track'},
       {title:'Go Vertical for Shorts',
         steps:['Open your edit in the editor.','At the top of the editor, click the current aspect ratio (it probably says 16:9 Full width).','In the panel, choose 9:16 Vertical.','Play the video and check that the action is still in the frame.'],
         tips:['Aspect ratio is the shape of the video. 16:9 is wide like a TV. 9:16 is tall like a phone.','YouTube Shorts, TikTok and Reels all use 9:16.'],
@@ -2937,14 +2943,14 @@ const MISSION_SERIES={
         check:[{q:'Which aspect ratio do Shorts use?',answer:'9:16 Vertical',accept:['9:16','9 16','916','vertical']},{q:'What do you click to turn your edit into a video file?',answer:'Export',accept:['export']}],
         make:'Make a complete vertical Short from a new video: cut, title, music, export.',
         done:['Uploaded a new video','Cut it to 10 to 15 seconds','Made it 9:16 Vertical','Added a title and music','Exported it'],
-        proof:'a Riverside vertical edit with text, or its export',rv:'a vertical edit with text and music updated today, and an export'},
+        proof:'a Riverside edit with a tall vertical (9:16) canvas, a text box on top of the video, and a separate music track on the timeline',rv:'a vertical edit with text and music updated today, and an export'},
       {title:'Final Project: Highlight Reel',
         steps:['Upload at least 3 clips: Upload in the studio, or Your Media in the editor.','Put them on the timeline with the best one first, and trim each with Split and Delete.','Add a title at the start with Text.','Add a song with Audio and make it end with the video.','Add captions if anyone is talking.','Click Export in the top right, choose Video, and click Export video.'],
         tips:['A good reel builds: start strong, keep it moving, and end on your best moment.','Under 60 seconds is the sweet spot.'],
         check:[{q:'Where do good highlight reels put the best clip?',answer:'First',accept:['first','start','begin']},{q:'Which toolbar button opens the music?',answer:'Audio',accept:['audio']}],
         make:'Make a highlight reel under 60 seconds from at least 3 clips, with a title and music, and export it.',
         done:['3 or more clips, trimmed','Best clip first','Title and music','Exported it'],
-        proof:'a Riverside edit with several clips, text and music, or its export',rv:'an edit with 3+ clips, text and music updated today, and an export'},
+        proof:'a Riverside edit timeline with 3 or more separate clips, a text box on top of the video, and a separate music track',rv:'an edit with 3+ clips, text and music updated today, and an export'},
     ]},
 };
 const MISSION_SCREENS=new Set(['mission-loading','mission-warmup','mission-read','mission-check','mission-make','mission-show','mission-grading','mission-done']);
@@ -3091,19 +3097,23 @@ function renderMissionProof(ser){
   const img=m.image?`<img src="${m.image.dataUrl}" alt="your proof" style="max-width:100%;max-height:240px;image-rendering:${art?'pixelated':'auto'};border-radius:8px;display:block;margin:8px auto;">`:'';
   return`<div class="card mb12"><h3 class="mb8">📸 Last step: show your work</h3>
   <p class="text-sm mb8">${art?'Download your picture from Pixilart (Download, then Download .PNG) and upload it here.':'Take a screenshot that shows what you made in Riverside, and upload it here.'}</p>
-  <input type="file" id="missionFile" accept="image/*">${img}
+  ${art?'':`<p class="text-sm mb8"><b>Your screenshot must show:</b> ${eh(missionProofWant(ser,ser.parts[m.part]))}.</p>`}
+  <input type="file" id="missionFile" accept="image/*" ${m.proofLoading?'disabled':''}>${img}
   ${pr&&!pr.pass?`<div class="error-box mt10">Not yet: ${eh(pr.reason)}</div>`:''}${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}
-  <button class="btn btn-primary btn-full btn-lg mt10" id="missionProofBtn" ${m.image&&!m.proofLoading?'':'disabled'}>${m.proofLoading?'Checking…':'Check my work and finish ✓'}</button>
-  ${fails>=3?`<button class="btn btn-secondary btn-full mt8" id="missionProofSkipBtn">The checker is wrong. Finish anyway (a parent will look).</button>`:''}</div>`;
+  ${m.proofLoading?waitCountdownHtml():`<button class="btn btn-primary btn-full btn-lg mt10" id="missionProofBtn" ${m.image?'':'disabled'}>Check my work and finish ✓</button>`}
+  ${fails>=3&&!m.proofLoading?`<button class="btn btn-secondary btn-full mt8" id="missionProofSkipBtn">The checker is wrong. Finish anyway (a parent will look).</button>`:''}</div>`;
 }
 async function checkMissionProof(){
   const p=S.activeProfile,ser=missionSeries(p),m=S.mission,part=ser.parts[m.part];if(!m.image)return;
-  m.proofLoading=true;S.error=null;render();
+  m.proofLoading=true;S.error=null;startWaitCountdown();render();document.getElementById('waitCd')?.scrollIntoView({block:'center',behavior:'smooth'});
   const prompt=`${p.name} (age ${p.age}) says he finished this task: ${part.make}
 The attached image is his proof. It should show: ${missionProofWant(ser,part)}.
-${ser.kind==='art'?'It must look like simple pixel art he drew himself on a small canvas, not a downloaded picture or screenshot of someone else\'s art. Rough shapes are fine: be generous about what a shape is meant to be.':'It must be a screenshot of Riverside (riverside.com), not some other app.'}
-Decide if it shows the task was done. Be fair, not picky: pass it if the main thing is clearly there.
-Return ONLY JSON: {"pass":true|false,"reason":"one short sentence to ${p.name}: if it fails, say exactly what is missing; if it passes, name one thing you can see he did"}`;
+${ser.kind==='art'?`It must look like simple pixel art he drew himself on a small canvas, not a downloaded picture or screenshot of someone else's art. Rough shapes are fine: be generous about what a shape is meant to be.
+Decide if it shows the task was done. Be fair, not picky: pass it if the main thing is clearly there.`:`It must be a screenshot of Riverside (riverside.com), not some other app.
+Check it strictly, like the nightly check that later reads his Riverside studio. Every part of "It should show" must be clearly visible in the picture. When a number is asked for, count only what you can actually see, and fail it if there are fewer. Do not guess about things hidden or cut off. Never count chapter titles, the project or edit name, captions or transcript text as text boxes on the video.
+If it fails, he will fix it now and upload a new screenshot, so tell him exactly what is missing and the step that fixes it, using the button names from his steps:
+${(part.steps||[]).map((x,i)=>`${i+1}. ${x}`).join('\n')}`}
+Return ONLY JSON: {"pass":true|false,"reason":"${ser.kind==='art'?'one short sentence':'one or two short sentences'} to ${p.name}: if it fails, say exactly what is missing${ser.kind==='art'?'':' and how to fix it'}; if it passes, name one thing you can see he did"}`;
   try{
     const r=parseJsonLoose(await callClaude([{role:'user',content:[{type:'image',source:{type:'base64',media_type:m.image.mediaType,data:m.image.dataUrl.split(',')[1]}},{type:'text',text:prompt}]}],'You check children\'s work from a picture. Return only valid JSON.',600));
     if(!r||typeof r.pass!=='boolean')throw new Error('Could not check the picture. Try again.');
@@ -3170,7 +3180,18 @@ Answer like a patient coach: at most 4 short sentences, simple words for a ${p.a
   }catch(e){S.mission={...S.mission,helpLoading:false,help:[...(m.help||[]),{step,q:q||'(screenshot)',a:'Sorry, I could not answer just now. Try again in a moment, or ask a parent.',img:!!m.helpImg,at:Date.now(),failed:true}]};}
   saveMissionDraft();render();
 }
-function renderMissionGrading(){return`<div class="loading-center"><div class="spinner"></div><p>Looking at your work…</p></div>`;}
+// Countdown shown while Claude checks a Mission picture, so the child stays
+// on the screen for the feedback instead of walking away (Anthony, Dec 9 2026).
+const WAIT_SECS=15,WAIT_C=2*Math.PI*52;
+function waitLeft(){return Math.max(0,WAIT_SECS-Math.floor((Date.now()-(S._waitAt||Date.now()))/1000));}
+function waitMsg(left){return left>0?`Checking your work… stay on this screen. Your feedback comes in about ${left} second${left===1?'':'s'}.`:'Almost done, still checking. Stay here for your feedback!';}
+function waitCountdownHtml(){const left=waitLeft();
+  return`<div class="wait-cd${left?'':' wait-over'}" id="waitCd" role="status" aria-live="polite"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="10"/><circle class="wait-ring" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${WAIT_C}" stroke-dashoffset="${left?WAIT_C*(1-left/WAIT_SECS):WAIT_C*.75}" transform="rotate(-90 60 60)"/><text class="wait-num" x="60" y="72" text-anchor="middle">${left||'⏳'}</text></svg><p class="bold">👀 Don't leave yet!</p><p class="text-sm" id="waitMsg">${waitMsg(left)}</p></div>`;}
+function startWaitCountdown(){S._waitAt=Date.now();clearInterval(S._waitT);
+  S._waitT=setInterval(()=>{const el=document.getElementById('waitCd');if(!el){clearInterval(S._waitT);return;}
+    const left=waitLeft(),ring=el.querySelector('.wait-ring'),num=el.querySelector('.wait-num'),msg=el.querySelector('#waitMsg');
+    el.classList.toggle('wait-over',!left);ring.setAttribute('stroke-dashoffset',left?WAIT_C*(1-left/WAIT_SECS):WAIT_C*.75);num.textContent=left||'⏳';msg.textContent=waitMsg(left);},200);}
+function renderMissionGrading(){return`<div class="card mt12" style="max-width:460px;margin:40px auto;">${waitCountdownHtml()}</div>`;}
 function renderMissionDone(){
   const m=S.mission,p=S.activeProfile,st=S.persistedState,ser=missionSeries(p),r=m.review||{};
   const next=ser.parts[m.part+1],canMore=!!next&&m.saved&&missionsToday(st)<2;
@@ -3289,7 +3310,7 @@ async function handleMissionHandIn(){
   if(!art&&!m.recording&&!m.image){setState({error:'Type your Riverside recording name, or upload a screenshot.'});return;}
   if(art&&m.about.length<15){setState({error:'Tell us a little more in the box about your work.'});return;}
   m.makeMins=Math.round((Date.now()-(m.makeStartedAt||Date.now()))/6000)/10;
-  setMission({},'mission-grading');
+  startWaitCountdown();setMission({},'mission-grading');
   try{
     const content=[...(m.image?[{type:'image',source:{type:'base64',media_type:m.image.mediaType,data:m.image.dataUrl.split(',')[1]}}]:[]),{type:'text',text:buildMissionReviewPrompt(p,ser,part,m)}];
     const r=parseJsonLoose(await callClaude([{role:'user',content}],'You review children\'s creative work kindly and honestly. Return only valid JSON.',1200));
