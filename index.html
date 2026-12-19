@@ -401,7 +401,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-19a';
+const APP_VERSION='v2026-12-19b';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -440,7 +440,7 @@ async function freshestState(p){
 // blob back — so finishing a session never silently reverts a settings
 // change made on another device (or an earlier, unreloaded tab) in the
 // meantime, without touching the session's own progress/points arithmetic.
-const SETTINGS_FIELDS=['readingCap','mathClassTopic','numQuestions','numMathQuestions','numFactQuestions','storyWordLength','factIntensity','customMathDomains','factDomainsActive','factDomainFreeform','factDomainRepeatLimit','activeTheme','heroName','rulesSeen'];
+const SETTINGS_FIELDS=['readingCap','mathClassTopic','numQuestions','numMathQuestions','numFactQuestions','storyWordLength','factIntensity','customMathDomains','factDomainsActive','factDomainFreeform','factDomainRepeatLimit','activeTheme','heroName','rulesSeen','storiesOff'];
 
 // ─── In-progress session draft ──────────────────────────────────────────────
 // A story (and especially the questions step right after it) can fail on a
@@ -1597,6 +1597,9 @@ async function handleRulesGotIt(){
   const{stamped}=await saveSettingsSynced(p,b=>({...b,rulesSeen:rulesTag(p),...(p.id==='gio'&&(b.numQuestions||0)>7?{numQuestions:7,numFactQuestions:Math.min(b.numFactQuestions||0,2)}:{})}));
   setState({persistedState:calibrate(p,stamped)});
 }
+// Parent switch (Settings): stories off, so the Mission is what's left to do.
+// Once every Mission is finished stories come back, so he is never stuck with nothing.
+function storiesLocked(p,st){const ser=missionSeries(p);return!!(st&&st.storiesOff&&ser&&ser.parts[missionNextPart(st,ser)]);}
 function renderHome(){
   const p=S.activeProfile,st=S.persistedState,today=new Date();
   const _ad=st.customMathDomains&&st.customMathDomains.length?st.customMathDomains:p.mathDomains,_ct=st.mathClassTopic||p.defaultClassTopic;
@@ -1622,7 +1625,7 @@ function renderHome(){
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;"><span class="tag tag-accent">Reading ${st.readingLevel.toFixed(1)}</span><span class="tag tag-accent">Math ${st.mathLevel.toFixed(1)}</span>${sessToday>0?`<span class="tag tag-success">${sessToday} done today</span>`:''}</div>
   </div>
   ${renderMissionCard()}
-  <div class="card mb12">
+  ${storiesLocked(p,st)?`<div class="card mb12"><p class="mb0">📖 Stories are off right now. Your Mission is above.</p>${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}</div>`:`<div class="card mb12">
     <div class="row mb12" style="gap:16px;"><div><label>Today's format</label><div class="bold">${format}</div></div><div><label>Math domain</label><div class="bold">${domain}</div></div></div>
     <hr class="divider">
     <h3 class="mb10">What's today's story about?</h3>
@@ -1635,7 +1638,7 @@ function renderHome(){
       ${st.lastStorySummary?`<button class="btn btn-secondary" id="continueBtn">Continue last story</button>`:''}
     </div>
     ${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}
-  </div>
+  </div>`}
   <div class="card card-sm mb12">
     <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--text2);">
       <span>📚 Reading first try (last ${LEVEL_WINDOW}): <strong style="color:var(--text)">${(()=>{const r=(st.sessionHistory||[]).filter(h=>h.v===2).slice(-LEVEL_WINDOW);const t=r.reduce((a,h)=>a+h.rT,0);return t?Math.round(100*r.reduce((a,h)=>a+h.rC,0)/t)+'%':'—';})()}</strong></span>
@@ -2031,6 +2034,7 @@ function renderSettings(){
   const nq=st.numQuestions||p.numQuestions;
   return`<div class="session-hdr"><div><h2>⚙ Settings — ${eh(p.name)}</h2></div><button class="btn btn-secondary" style="padding:7px 14px;" id="backHomeBtn">← Home</button></div>
   <div class="card"><h3 class="mb12">Anthropic API Key</h3><label>API Key</label><input type="password" id="apiKeyInput" value="${eh(key)}" placeholder="sk-ant-..." autocomplete="off"><p class="api-key-note">Stored only in this browser.</p><div class="mt12"><button class="btn btn-secondary" id="saveApiKeyBtn">Save Key</button></div>${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}</div>
+  ${missionSeries(p)?`<div class="card"><h3 class="mb4">Stories and Questions</h3><p class="text-muted text-sm mb12">Turn this off and ${eh(p.name)} can only do Missions. A story already started can still be finished. Stories come back by themselves once every Mission is done.</p><p class="mb12">Stories are <strong id="storiesState">${st.storiesOff?'OFF':'ON'}</strong> for ${eh(p.name)}.</p><button class="btn btn-primary" id="storiesToggleBtn">${st.storiesOff?'Turn stories back on':'Turn stories off'}</button></div>`:''}
   <div class="card"><h3 class="mb4">Questions Per Session</h3><p class="text-muted text-sm mb12">How many total questions ${eh(p.name)} answers each session.</p><div class="pr-field"><label style="min-width:0;margin:0;">Total questions</label><input type="number" id="numQInput" min="3" max="15" step="1" value="${nq}"><span class="text-muted text-sm"> (3–15)</span></div><div class="mt4"><label style="min-width:0;margin:0;">Math questions</label><input type="number" id="numMathQInput" min="1" max="5" step="1" value="${st.numMathQuestions||1}"><span class="text-muted text-sm"> (1–5, must be less than total)</span></div><div class="mt4"><label style="min-width:0;margin:0;">Fact questions</label><input type="number" id="numFactQInput" min="0" step="1" value="${st.numFactQuestions||0}"><span class="text-muted text-sm"> (optional — quizzes on the real facts woven into the story; still limited by Total questions above, since math + fact questions must leave room for at least one lesson question)</span></div><div class="mt12"><button class="btn btn-primary" id="saveNumQBtn">Save</button></div></div>
   <div class="card"><h3 class="mb4">Math Topics</h3><p class="text-muted text-sm mb12">Choose which math topics appear in ${eh(p.name)}'s sessions. At least one must be selected.</p>${ALL_MATH_DOMAINS.map(d=>{const active=st.customMathDomains?st.customMathDomains.includes(d):p.mathDomains.includes(d);return`<label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;"><input type="checkbox" class="math-domain-chk" value="${eh(d)}" ${active?'checked':''}><span>${eh(d)}</span></label>`;}).join('')}<div class="mt12"><button class="btn btn-primary" id="saveMathDomainsBtn">Save Topics</button></div></div>
   <div class="card"><h3 class="mb4">Learning Topics</h3><p class="text-muted text-sm mb12">Stories weave in real facts from a rotating topic. Control what ${eh(p.name)} learns about.</p>
@@ -2058,7 +2062,7 @@ function bindEvents(){
   on('rewardsNavBtn','click',()=>goTo('rewards'));
   on('rewardsBtnHome','click',()=>goTo('rewards'));
   on('historyBtn','click',()=>goTo('history'));
-  on('settingsBtn','click',showPinModal);
+  on('settingsBtn','click',()=>showPinModal());
   on('rulesGotItBtn','click',e=>{e.currentTarget.disabled=true;handleRulesGotIt();});
   on('backHomeBtn','click',()=>goTo('home'));
   on('startNewBtn','click',handleStartNew);
@@ -2089,6 +2093,7 @@ function bindEvents(){
   on('saveApiKeyBtn','click',()=>{const k=val('apiKeyInput').trim();if(k){saveApiKey(k);setState({error:null});}else{setState({error:'Please enter a valid API key.'});}});
   on('saveWordLengthBtn','click',handleSaveWordLength);
   on('saveNumQBtn','click',handleSaveNumQ);
+  on('storiesToggleBtn','click',handleStoriesToggle);
   on('saveMathDomainsBtn','click',handleSaveMathDomains);
   on('parentOverrideBtn','click',handleParentOverride);
   on('seeRealBtn','click',()=>{const st=S.persistedState;const ns={...st,factRevealCount:(st.factRevealCount||0)+1};if(S.preSaveState)S.preSaveState={...S.preSaveState,factRevealCount:(S.preSaveState.factRevealCount||0)+1};S.persistedState=ns;saveState(S.activeProfile,ns);setState({screen:'fact-reveal'});});
@@ -2181,6 +2186,7 @@ function handleFactPick(idx){
 
 async function startSession(topicInput,isContinuation){
   const p=S.activeProfile,st=S.persistedState,today=new Date();
+  if(storiesLocked(p,st)){setState({screen:'home'});return;}
   const activeDomains=st.customMathDomains&&st.customMathDomains.length?st.customMathDomains:p.mathDomains;
   const classTopic=st.mathClassTopic||p.defaultClassTopic;
   const format=getFormatForDate(today),domain=classTopic&&st.mathDomainIndex%2===0?`Class topic: ${classTopic}`:activeDomains[st.mathDomainIndex%activeDomains.length],lesson=LIFE_LESSONS[st.lifeLessonIndex%LIFE_LESSONS.length];
@@ -2193,6 +2199,9 @@ async function startSession(topicInput,isContinuation){
   if(p.focusMode)focusEnterFullscreen();
   setState({screen:'loading',loadingMsg:'Writing your story…',format,lifeLesson:lesson,mathDomain:domain,topic:{raw:topicInput,choice:null},sessionDate:today.toDateString(),score:0,currentQ:0,answers:[],wrongAttempts:[],wrongChoices:[],questions:null,firstPart:null,continuation:null,fullStory:null,mathPlan:null,mathJob:null,hintLevel:0,showFullAnswer:false,correctFeedback:null,clarifyVisible:false,clarifyText:'',clarifyResponse:null,reviewScore:null,reviewReadingLevel:null,reviewMathLevel:null,error:null,expandedQDot:null,numQ,targets,earnBackPool:[],earnBacksAdded:0,hl3At:null,ebNotice:null});
   try{
+    // A tab left open may not know a parent just turned stories off elsewhere.
+    const fresh=await freshestState(p);
+    if(storiesLocked(p,fresh)){setState({screen:'home',persistedState:{...S.persistedState,storiesOff:true}});return;}
     const draft=await callClaude([{role:'user',content:buildStoryPrompt({format,profile:p,readingLevel:st.readingLevel,lifeLesson:lesson,topic:topicFinal,storySummary:isContinuation?st.lastStorySummary:null,wordLength,heroName:st.heroName,factDomain:S.factDomain||'',factCount:st.factIntensity||3,targets})}],'You are a skilled children\'s fiction writer.',8000,STORY_THINK);
     setState({loadingMsg:'Proofreading your story…'});
     const story=await proofread(draft);
@@ -2599,11 +2608,11 @@ function spawnTrail(particles){
   }
 }
 
-function showPinModal(){
+function showPinModal(onOk,note){
   const ov=document.getElementById('pinOverlay');
   ov.style.display='flex';
   ov.innerHTML=`<div class="pin-overlay"><div class="pin-box">
-    <h3>🔒 Parent PIN required</h3>
+    <h3>🔒 Parent PIN required</h3>${note?`<p class="text-sm mb8">${eh(note)}</p>`:''}
     <input type="password" id="pinInput" maxlength="20" placeholder="••••••••" autocomplete="off" inputmode="numeric">
     <div id="pinError" style="color:var(--danger);font-size:.82rem;min-height:1.1em;"></div>
     <div class="row">
@@ -2616,7 +2625,7 @@ function showPinModal(){
   document.getElementById('pinCancelBtn').onclick=()=>{ov.style.display='none';ov.innerHTML='';};
   function tryPin(){
     const expected=(S.activeProfile&&S.activeProfile.pin)||PARENT_PIN;
-    if(input.value===expected){ov.style.display='none';ov.innerHTML='';setState({screen:'settings',error:null});}
+    if(input.value===expected){ov.style.display='none';ov.innerHTML='';if(onOk)onOk();else setState({screen:'settings',error:null});}
     else{document.getElementById('pinError').textContent='Incorrect PIN. Try again.';input.value='';input.focus();}
   }
   document.getElementById('pinSubmitBtn').onclick=tryPin;
@@ -2781,6 +2790,12 @@ async function handleConfirmSave(opts){
     .catch(()=>{}); // silently ignore — summary is non-critical
 }
 
+async function handleStoriesToggle(e){
+  const off=!S.persistedState.storiesOff;if(e&&e.currentTarget)e.currentTarget.disabled=true;
+  const{stamped,synced}=await saveSettingsSynced(S.activeProfile,b=>({...b,storiesOff:off}));
+  setState({persistedState:stamped});
+  if(!synced)alert('Saved on this device, but the cloud sync failed. Check your internet connection and try again, or his computer may not get the change.');
+}
 async function handleSaveNumQ(){
   const v=parseInt(val('numQInput'),10);
   const m=parseInt(val('numMathQInput'),10);
@@ -3154,7 +3169,7 @@ function renderMissionProof(ser){
   <input type="file" id="missionFile" accept="image/*" ${m.proofLoading?'disabled':''}>${img}
   ${pr&&!pr.pass?feedbackHtml(pr,'Almost there! Fix this, then upload a new picture.'):''}${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}
   ${m.proofLoading?waitCountdownHtml():`<button class="btn btn-primary btn-full btn-lg mt10" id="missionProofBtn" ${m.image?'':'disabled'}>Check my work and finish ✓</button>`}
-  ${fails>=3&&!m.proofLoading?`<button class="btn btn-secondary btn-full mt8" id="missionProofSkipBtn">The checker is wrong. Finish anyway (a parent will look).</button>`:''}</div>`;
+  ${fails>=3&&!m.proofLoading?`<button class="btn btn-secondary btn-full mt8" id="missionProofSkipBtn">🔒 Is the checker wrong? Ask a parent to look and enter the PIN.</button>`:''}</div>`;
 }
 async function checkMissionProof(){
   const p=S.activeProfile,ser=missionSeries(p),m=S.mission,part=ser.parts[m.part];if(!m.image)return;
@@ -3181,7 +3196,7 @@ function finishMission(skipped){
   const m=S.mission,ser=missionSeries(S.activeProfile),part=ser.parts[m.part],list=missionChecklist(ser,part);
   if((m.doneList||[]).length<list.length)return;
   const makeMins=Math.round((Date.now()-(m.makeStartedAt||Date.now()))/6000)/10,pr=m.proofResult||{};
-  S.mission={...m,makeMins,proofSkipped:!!skipped,review:{stars:skipped?2:3,detailsFound:[],feedback:skipped?'You finished every step and kept at it. Nice persistence! A parent will look at your picture with you.':pr.reason||'',praise:skipped?'':pr.praise||'',next:skipped?'':pr.next||''},points:m.points+(skipped?15:25)};
+  S.mission={...m,makeMins,proofSkipped:!!skipped,review:{stars:skipped?2:3,detailsFound:[],feedback:skipped?'You finished every step and kept at it. Nice persistence! A parent looked at your picture and said it counts.':pr.reason||'',praise:skipped?'':pr.praise||'',next:skipped?'':pr.next||''},points:m.points+(skipped?15:25)};
   setMission({},'mission-done');saveMission();
 }
 function makeTimerHtml(){const m=S.mission||{},mins=Math.floor((Date.now()-(m.makeStartedAt||Date.now()))/60000);return mins>=MISSION_AIM_MIN?`<strong>⏰ Time's up! Hand in what you have.</strong><div class="text-xs text-muted mt4">It doesn't have to be finished. You can keep improving it in the next part.</div>`:`⏱ ${mins} min so far · aim for about ${MISSION_AIM_MIN}`;}
@@ -3402,7 +3417,7 @@ async function saveMission(){
     stars:(m.review||{}).stars||null,detailsFound:(m.review||{}).detailsFound||[],feedback:(m.review||{}).feedback||'',
     about:m.about||'',script:m.script||null,recording:m.recording||null,doneList:m.doneList||null,
     proof:(m.proofTries||[]).map(({pass,reason,at})=>({pass,reason,at})),proofWant:(()=>{const s=missionSeries(p),pt=s&&s.parts[m.part];return pt?missionProofWant(s,pt):null;})(),
-    praise:(m.review||{}).praise||'',next:(m.review||{}).next||'',artImage:missionSeries(p)?.kind==='art'?artThumb(m.image):null,proofSkipped:!!m.proofSkipped,rv:(missionSeries(p)||{parts:[]}).parts[m.part]?.rv||null,hasImage:!!m.image,points:m.points,
+    praise:(m.review||{}).praise||'',next:(m.review||{}).next||'',artImage:missionSeries(p)?.kind==='art'?artThumb(m.image):null,proofSkipped:!!m.proofSkipped,parentOk:!!m.proofSkipped,rv:(missionSeries(p)||{parts:[]}).parts[m.part]?.rv||null,hasImage:!!m.image,points:m.points,
     help:(m.help||[]).map(({step,q,a,img})=>({step,q,a,img})),
     focusLeaves:S.focusLeaves||0,focusAwaySecs:Math.round((S.focusAwayMs||0)/1000),text:m.text};
   const ns={...st,points:(st.points||0)+m.points,missionLog:[...(st.missionLog||[]),entry].slice(-60),
@@ -3435,7 +3450,7 @@ function bindMissionEvents(){
   on('mcNextBtn','click',()=>handleMissionNext('c'));
   on('missionReadDoneBtn','click',()=>{const m=S.mission;setMission({readSecs:Math.round((Date.now()-(m.readStartedAt||Date.now()))/1000),ci:0,cmsg:null,cshow:false},'mission-check');});
   on('missionProofBtn','click',e=>{e.currentTarget.disabled=true;checkMissionProof();});
-  on('missionProofSkipBtn','click',e=>{e.currentTarget.disabled=true;finishMission(true);});
+  on('missionProofSkipBtn','click',()=>showPinModal(()=>finishMission(true),'Parent: look at the picture first. Your PIN finishes this Mission.'));
   [['missionAbout','about'],['missionScript','script'],['missionRec','recording']].forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{S.mission[k]=el.value;saveMissionDraft();});});
   document.querySelectorAll('.missionDone').forEach(el=>el.addEventListener('change',()=>{const y=window.scrollY;setMission({doneList:[...document.querySelectorAll('.missionDone')].filter(x=>x.checked).map(x=>+x.dataset.i)});window.scrollTo(0,y);}));
   on('missionFile','change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{S.mission.image=await prepMissionImage(f);S.mission.proofResult=null;setState({error:null});}catch(err){setState({error:err.message});}});

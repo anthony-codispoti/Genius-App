@@ -53,7 +53,9 @@ def mission(cid, m, i):
     quick = [g for g in gaps if g < 20]
     if quick:
         sig.append(f"re-sent the picture {len(quick)} time(s) within 20 seconds of a 'not yet', too fast to have fixed anything")
-    if m.get("proofSkipped"):
+    if m.get("parentOk"):
+        sig.append("the picture check did not pass, but a parent looked and finished it with the PIN")
+    elif m.get("proofSkipped"):
         sig.append("finished without passing the picture check")
     if m.get("focusLeaves"):
         sig.append(f"left the app {m['focusLeaves']} time(s), {m.get('focusAwaySecs', 0)} seconds in all, during the reading and questions")
@@ -61,7 +63,8 @@ def mission(cid, m, i):
         "date": m["date"], "part": m.get("part", 0) + 1, "title": m.get("title"), "extra": m.get("extra"),
         "finished_at_ny": clock(m.get("at")),
         "riverside_should_show": m.get("rv"), "steps_ticked": len(m.get("doneList") or []),
-        "proof_checks": proof, "finished_without_passing_proof": m.get("proofSkipped", False),
+        "proof_checks": proof, "finished_without_passing_proof": bool(m.get("proofSkipped")) and not m.get("parentOk"),
+        "parent_approved_with_pin": bool(m.get("parentOk")),
         "check_questions_right_first_try": f"{sum(bool(c.get('correct')) and c.get('tries') == 1 for c in chk)}/{len(chk)}",
         "check_answers_disputed": [c.get("q") for c in chk if c.get("disputed")],
         "reading_words_per_minute": wpm, "make_minutes": m.get("makeMins"),
@@ -137,6 +140,7 @@ for cid in ("gio", "valentino"):
     last = lambda xs: max((d(x) for x in xs if ago(x) >= 0), default=None)
     lm, ls = last(ms), last(hs)
     out["report"][cid] = {
+        "stories_turned_off_by_parent": bool(st.get("storiesOff")),  # then no reading/math is expected
         "reading_level": st.get("readingLevel"), "math_level": st.get("mathLevel"),
         "last_mission": lm.strftime(FMT) if lm else None, "days_since_mission": (day - lm).days if lm else None,
         "last_reading_math_session": ls.strftime(FMT) if ls else None, "days_since_session": (day - ls).days if ls else None,
