@@ -401,7 +401,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-09b';
+const APP_VERSION='v2026-12-19a';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -449,7 +449,7 @@ const SETTINGS_FIELDS=['readingCap','mathClassTopic','numQuestions','numMathQues
 // on a screen worth resuming, so a refresh (or a crash that forces one) can
 // put the reader right back where they were instead of discarding everything.
 const RESUMABLE_SCREENS=new Set(['story-cyp','story-detective','decision','continuation','questions']);
-const DRAFT_FIELDS=['focusLeaves','focusAwayMs','pageKey','pageIdx','checkpoint','checkpointDone','checkpointResult','targets','storyStartedAt','storySeconds','qStartedAt','screen','format','lifeLesson','mathDomain','topic','firstPart','continuation','fullStory','questions','answers','wrongAttempts','wrongChoices','currentQ','score','sessionDate','numQ','hintLevel','showFullAnswer','factDomain','factDomainId','factBullets','factTopic','earnBackPool','earnBacksAdded','hl3At','ebNotice','reread','mathPlan'];
+const DRAFT_FIELDS=['refreshes','rereadRefreshes','qFirstTapAt','qLastTapAt','qPicks','choicesAt','focusLeaves','focusAwayMs','pageKey','pageIdx','checkpoint','checkpointDone','checkpointResult','targets','storyStartedAt','storySeconds','qStartedAt','screen','format','lifeLesson','mathDomain','topic','firstPart','continuation','fullStory','questions','answers','wrongAttempts','wrongChoices','currentQ','score','sessionDate','numQ','hintLevel','showFullAnswer','factDomain','factDomainId','factBullets','factTopic','earnBackPool','earnBacksAdded','hl3At','ebNotice','reread','mathPlan'];
 function draftKey(p){return p.storageKey+'_draft';}
 function saveDraft(){
   if(!S.activeProfile)return;
@@ -526,6 +526,37 @@ function pushToSupabase(childId,state){
   pushQueue[childId]=run;
   return run;
 }
+// A finished session or Mission whose upload failed used to wait for the next
+// app open, so the 8:30 PM check missed it (Gio, Dec 10-15 2026). Keep trying
+// while the app is open, and at once when the connection or the tab comes back.
+// The cloud's settings win, same as on a normal app open.
+const uploadRetry={};
+function retryUpload(p,n=0){
+  const u=uploadRetry[p.id]||(uploadRetry[p.id]={});
+  clearTimeout(u.t);u.p=p;u.n=n;
+  u.t=setTimeout(()=>tryUpload(p),[5,15,30,60,120,300][Math.min(n,5)]*1000);
+}
+async function tryUpload(p){
+  const u=uploadRetry[p.id];if(!u||u.busy)return;
+  u.busy=true;clearTimeout(u.t);
+  try{
+    let local=null;try{local=JSON.parse(localStorage.getItem(p.storageKey)||'null');}catch{}
+    const mem=S.activeProfile&&S.activeProfile.id===p.id?S.persistedState:null;
+    if(mem&&(mem._savedAt||0)>((local&&local._savedAt)||0))local=mem;
+    if(!local){delete uploadRetry[p.id];return;}
+    const g=await fetch(`${SB_URL}/rest/v1/child_state?child_id=eq.${p.id}&select=state`,{headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`}});
+    if(!g.ok)throw new Error(`Supabase ${g.status}`);
+    const d=await g.json(),remote=d&&d[0]&&d[0].state,send={...local};
+    if(remote)SETTINGS_FIELDS.forEach(k=>{if(remote[k]!==undefined)send[k]=remote[k];});
+    await pushToSupabase(p.id,send);
+    delete uploadRetry[p.id];
+    if(S.activeProfile&&S.activeProfile.id===p.id){S.syncStatus='ok';if(S.screen==='home'||S.screen==='mission-done')render();}
+  }catch{u.busy=false;retryUpload(p,(u.n||0)+1);}
+}
+function retryUploadsNow(){Object.values(uploadRetry).forEach(u=>{if(u.p)tryUpload(u.p);});}
+window.addEventListener('online',retryUploadsNow);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)retryUploadsNow();});
+window.addEventListener('beforeunload',e=>{if(S.syncStatus==='saving'){e.preventDefault();e.returnValue='';}});
 async function pushNow(childId,state){
   try{
     const g=await fetch(`${SB_URL}/rest/v1/child_state?child_id=eq.${childId}&select=state`,{headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`}});
@@ -2038,7 +2069,7 @@ function bindEvents(){
   on('submitChoiceBtn','click',()=>{const v=val('customChoiceInput');if(v.trim())handleOptionChoice(v.trim());});
   on('readyForQBtn','click',handleReadyForQuestions);
   on('nextPageBtn','click',handleNextPage);
-  on('rrReadBtn','click',()=>{if(S.reread){S.reread.stage='question';S.reread.msg=null;render();}});
+  on('rrReadBtn','click',()=>{if(S.reread){S.reread.stage='question';S.reread.msg=null;render();saveDraft();}});
   document.querySelectorAll('[data-rr]').forEach(b=>b.addEventListener('click',()=>handleRereadPick(+b.dataset.rr)));
   document.querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',()=>handleCheckpoint(+b.dataset.cp)));
   on('submitAnswerBtn','click',handleSubmitAnswer);
@@ -2157,7 +2188,7 @@ async function startSession(topicInput,isContinuation){
   const topicFinal=isContinuation&&st.lastStorySummary?`Continue the previous story. Summary: ${st.lastStorySummary}`:topicInput;
   const numQ=st.numQuestions||p.numQuestions;
   const targets=chooseTargets(p,st,numQ);
-  S.resumedDraft=false;S.preSaveState=null;S.sessionSaved=false;
+  S.resumedDraft=false;S.preSaveState=null;S.sessionSaved=false;S.refreshes=0;S.rereadRefreshes=0;S.reread=null;S.qFirstTapAt=null;S.qLastTapAt=null;S.qPicks=[];
   S.focusLeaves=0;S.focusAwayMs=0;S.focusAwayAt=null;S.focusPaused=null;S.focusWasFS=false;
   if(p.focusMode)focusEnterFullscreen();
   setState({screen:'loading',loadingMsg:'Writing your story…',format,lifeLesson:lesson,mathDomain:domain,topic:{raw:topicInput,choice:null},sessionDate:today.toDateString(),score:0,currentQ:0,answers:[],wrongAttempts:[],wrongChoices:[],questions:null,firstPart:null,continuation:null,fullStory:null,mathPlan:null,mathJob:null,hintLevel:0,showFullAnswer:false,correctFeedback:null,clarifyVisible:false,clarifyText:'',clarifyResponse:null,reviewScore:null,reviewReadingLevel:null,reviewMathLevel:null,error:null,expandedQDot:null,numQ,targets,earnBackPool:[],earnBacksAdded:0,hl3At:null,ebNotice:null});
@@ -2326,7 +2357,7 @@ async function startReread(q,qi){
   const p=S.activeProfile||{};
   const paras=storyParas(S.fullStory);
   if(paras.length<2)return;
-  S.reread={qi,stage:'loading',startedAt:Date.now(),tries:0,reads:1};render();
+  S.reread={qi,stage:'loading',startedAt:Date.now(),tries:0,reads:1};render();saveDraft();
   const correct=choiceText((q.choices||[])['ABCD'.indexOf(q.correct_choice)]||'');
   for(let attempt=0;attempt<2;attempt++)try{
     const raw=await callClaude([{role:'user',content:`${p.name} (age ${p.age}) missed this reading question, probably by not reading carefully.
@@ -2351,13 +2382,28 @@ Return ONLY JSON: {"paragraph":<number>,"q":"...","choices":["...","...","..."],
     // shuffle the choices
     const order=r.choices.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
     S.reread={...S.reread,stage:'read',para:paras[pi],paraIdx:pi,q:r.q,choices:order.map(i=>String(r.choices[i])),correct:order.indexOf(r.correct),shownAt:Date.now(),wrong:[]};
-    render();return;
+    render();saveDraft();return;
   }catch(e){
     if(attempt===0&&S.reread&&S.reread.qi===qi)continue;
     console.warn('Reread step skipped',e);
     const qs=S.questions||[];if(qs[qi])qs[qi]={...qs[qi],reread:{status:'failed'}};
-    S.reread=null;render();
+    S.reread=null;render();saveDraft();
   }
+}
+// Dec 19 2026: refreshing the page used to skip the reread, because the draft was
+// saved before the reread started (Valentino: every miss from Nov 28 on). Now a
+// refresh puts the reread back, and refreshes are counted for the parent report.
+function resumeQuestionAfterRefresh(p){
+  S.refreshes=(S.refreshes||0)+1;
+  const q=(S.questions||[])[S.currentQ];
+  if(S.screen==='questions'&&q){
+    const here=S.reread&&S.reread.qi===S.currentQ;
+    const owed=p.rereadOnMiss&&q.type!=='math'&&!q.reread&&(S.wrongChoices||[]).length>0;
+    if(here||owed)S.rereadRefreshes=(S.rereadRefreshes||0)+1;
+    if((here&&S.reread.stage==='loading')||(!here&&owed))startReread(q,S.currentQ);
+    else if(choicesLocked())setTimeout(()=>{if(S.screen==='questions')render();},S.choicesAt-Date.now()+30);
+  }
+  saveDraft();
 }
 function rereadMinSecs(t){const w=String(t||'').split(/\s+/).filter(Boolean).length;return Math.max(REREAD_MIN_SECS,Math.round(w*REREAD_SECS_PER_WORD));}
 function renderReread(){
@@ -2377,15 +2423,16 @@ function handleRereadPick(ci){
   if(ci===r.correct){
     const qs=S.questions||[];
     if(qs[r.qi])qs[r.qi]={...qs[r.qi],reread:{status:'done',tries:r.tries,reads:r.reads,secs:Math.round((Date.now()-r.startedAt)/1000)}};
-    S.reread=null;startChoicePause(qs[S.currentQ]);render();return;
+    S.reread=null;startChoicePause(qs[S.currentQ]);render();saveDraft();return;
   }
   // Wrong: back to reading the same part, timer restarts
-  r.reads++;r.stage='read';r.shownAt=Date.now();r.msg='Not quite. Read it again carefully.';render();
+  r.reads++;r.stage='read';r.shownAt=Date.now();r.msg='Not quite. Read it again carefully.';render();saveDraft();
 }
 function handleChoiceSelect(letter){
   const q=(S.questions||[])[S.currentQ];
   if(!q||S.correctFeedback||choicesLocked())return;
   markTap();
+  S.qPicks=[...(S.qPicks||[]),S.qStartedAt?Math.round((Date.now()-S.qStartedAt)/100)/10:null]; // when each pick happened: spots tapping through what's left
   if(letter===q.correct_choice){
     // Only a first-pick answer counts as correct. After a miss they still have
     // to find the right answer (good practice), but it scores as missed.
@@ -2519,7 +2566,7 @@ function finalizeQuestion(correct,userAnswer,overridePts){
   const t0=S.qStartedAt,toS=t=>t0&&t?Math.round((t-t0)/100)/10:null;
   const secs=toS(S.qLastTapAt||Date.now()),firstSecs=toS(S.qFirstTapAt),awaySecs=S.qHiddenMs?Math.round(S.qHiddenMs/1000):0;
   const tries=Math.max((S.wrongChoices||[]).length,(S.wrongAttempts||[]).length)+(userAnswer?1:0);
-  const newAnswers=[...(S.answers||[]),{correct,hintsUsed:hl,userAnswer,pointsEarned:pts,skill:q0.skill||null,secs,firstSecs,awaySecs,tries}];
+  const newAnswers=[...(S.answers||[]),{correct,hintsUsed:hl,userAnswer,pointsEarned:pts,skill:q0.skill||null,secs,firstSecs,awaySecs,tries,picks:S.qPicks||[]}];
   const newScore=S.score+(correct&&!q0.earnBack?1:0);
   // A miss adds an earn-back question at the end (capped), so rushing makes the session longer.
   let ebNotice=null;
@@ -2534,7 +2581,7 @@ function finalizeQuestion(correct,userAnswer,overridePts){
     ebNotice=`Missed one, so an earn-back question was added at the end (${S.earnBacksAdded} of ${cap} max).`;
   }
   const nextQ=S.currentQ+1,isLast=nextQ>=(S.questions||[]).length;
-  S.qFirstTapAt=null;S.qLastTapAt=null;S.qHiddenMs=0;S.qHiddenAt=null;
+  S.qFirstTapAt=null;S.qLastTapAt=null;S.qPicks=[];S.qHiddenMs=0;S.qHiddenAt=null;
   if(isLast){S.focusWasFS=false;focusExitFullscreen();S.focusAwayAt=null;clearInterval(S._focusT);setState({qStartedAt:null,answers:newAnswers,score:newScore,screen:'wrapup',currentQ:nextQ,correctFeedback:null});handleConfirmSave({auto:true});}
   else{startChoicePause((S.questions||[])[nextQ]);}
   if(!isLast)setState({qStartedAt:Date.now(),answers:newAnswers,score:newScore,currentQ:nextQ,hintLevel:0,hl3At:null,ebNotice,showFullAnswer:false,wrongAttempts:[],wrongChoices:[],clarifyVisible:false,clarifyText:'',clarifyResponse:null,gradingError:null,expandedQDot:null,correctFeedback:null});
@@ -2683,12 +2730,12 @@ async function handleConfirmSave(opts){
   const sessionEntry={
     date:todayStr,format:S.format,domain:S.mathDomain,
     factDomain:S.factDomain||null,factTopic:S.factTopic||null,
-    v:2,...bd,readingAtCap:meta.readingAtCap,focusLeaves:S.focusLeaves||0,focusAwaySecs:Math.round((S.focusAwayMs||0)/1000),
+    v:2,...bd,at:Date.now(),refreshes:S.refreshes||0,rereadRefreshes:S.rereadRefreshes||0,readingAtCap:meta.readingAtCap,focusLeaves:S.focusLeaves||0,focusAwaySecs:Math.round((S.focusAwayMs||0)/1000),
     checkpoint:S.checkpointResult||null,storySeconds:S.storySeconds??null,resumed:!!S.resumedDraft,timing:2,appVersion:APP_VERSION,targets:S.targets||null,storyWords:(S.fullStory||'').split(/\s+/).filter(Boolean).length,
     score,total:numQ,pointsEarned:sessionPts,earlyBird,
     allNoHint,hadComeback,readingLevelUp:meta.readingLevelUp,mathLevelUp:meta.mathLevelUp,
     story:S.fullStory||'',
-    readingLevel:rrl,questions:(S.questions||[]).map((q,i)=>{const a=(S.answers||[])[i]||{};return{secs:a.secs??null,firstSecs:a.firstSecs??null,awaySecs:a.awaySecs??0,tries:a.tries??null,choices:q.choices||null,correctChoice:q.correct_choice||null,part:q.partLabel||null,also:q.also||null,q:q.q,type:q.type,skill:q.skill||null,difficulty:q.difficulty||null,correct:!!a.correct,hintsUsed:a.hintsUsed||0,userAnswer:a.userAnswer||'',fullAnswer:q.full_answer,eb:!!q.earnBack,lenFix:q.lenFix||null,reread:q.reread||null};}),earnBacks:S.earnBacksAdded||0,
+    readingLevel:rrl,questions:(S.questions||[]).map((q,i)=>{const a=(S.answers||[])[i]||{};return{secs:a.secs??null,firstSecs:a.firstSecs??null,awaySecs:a.awaySecs??0,tries:a.tries??null,picks:a.picks||null,choices:q.choices||null,correctChoice:q.correct_choice||null,part:q.partLabel||null,also:q.also||null,q:q.q,type:q.type,skill:q.skill||null,difficulty:q.difficulty||null,correct:!!a.correct,hintsUsed:a.hintsUsed||0,userAnswer:a.userAnswer||'',fullAnswer:q.full_answer,eb:!!q.earnBack,lenFix:q.lenFix||null,reread:q.reread||null};}),earnBacks:S.earnBacksAdded||0,
   };
 
   const newHistory=[...(st.sessionHistory||[]),sessionEntry].slice(-30);
@@ -2721,7 +2768,7 @@ async function handleConfirmSave(opts){
   // Push to Supabase and surface the result so parent can see if it failed
   pushToSupabase(p.id,stamped)
     .then(()=>{ setState({syncStatus:'ok'}); })
-    .catch(()=>{ setState({syncStatus:'failed'}); });
+    .catch(()=>{ setState({syncStatus:'failed'});retryUpload(p); });
 
   // Update story summary in background — won't block anything
   callClaude([{role:'user',content:buildSummaryPrompt(S.fullStory||'')}],'You write brief story summaries.',300)
@@ -3203,11 +3250,12 @@ function renderMissionGrading(){return`<div class="card mt12" style="max-width:4
 function renderMissionDone(){
   const m=S.mission,p=S.activeProfile,st=S.persistedState,ser=missionSeries(p),r=m.review||{};
   const next=ser.parts[m.part+1],canMore=!!next&&m.saved&&missionsToday(st)<2;
+  const uploading=S.syncStatus==='saving'&&Date.now()-(S.syncStartedAt||0)<20000;
   return`<div class="card text-center" style="padding:28px 20px;"><h2 class="mb8">Mission complete! ${'⭐'.repeat(r.stars||1)}</h2><div class="pts-earned">+${m.points} points</div>
   ${feedbackHtml(r.praise||r.next?r:{reason:r.feedback})}
   ${m.makeMins!=null?`<p class="text-sm text-muted mt8">All steps done in ${Math.max(1,Math.round(m.makeMins))} min.</p>`:''}
   <div class="mt16">${canMore?`<button class="btn btn-warning btn-lg btn-full mb8" id="missionMoreBtn">Keep going → Part ${m.part+2}: ${eh(next.title)}</button>`:next?`<p class="text-sm text-muted mb8">Part ${m.part+2} unlocks tomorrow.</p>`:`<p class="text-sm mb8">🏁 You finished the whole series!</p>`}
-  <button class="btn btn-primary btn-lg btn-full" id="missionHomeBtn" ${m.saved?'':'disabled'}>${m.saved?'✓ Saved — Done':'Saving…'}</button></div></div>`;
+  <button class="btn btn-primary btn-lg btn-full" id="missionHomeBtn" ${m.saved&&!uploading?'':'disabled'}>${!m.saved?'Saving…':uploading?'Uploading… keep this open':S.syncStatus==='failed'?'Saved on this computer — Done':'✓ Saved — Done'}</button></div></div>`;
 }
 function renderMissionCard(){
   const p=S.activeProfile,st=S.persistedState,ser=missionSeries(p);if(!ser)return'';
@@ -3362,8 +3410,10 @@ async function saveMission(){
   const stamped={...ns,_savedAt:Date.now()};
   try{localStorage.setItem(p.storageKey,JSON.stringify(stamped));}catch(e){console.error('Save failed',e);}
   S.persistedState=stamped;S.mission={...S.mission,saved:true};clearMissionDraft(p);
-  S.syncStatus='saving';render();
-  pushToSupabase(p.id,stamped).then(()=>{S.syncStatus='ok';}).catch(()=>{S.syncStatus='failed';});
+  S.syncStatus='saving';S.syncStartedAt=Date.now();render();
+  const shown=()=>{if(S.screen==='mission-done'||S.screen==='home')render();};
+  setTimeout(shown,20100); // never hold the Done button longer than 20 seconds
+  pushToSupabase(p.id,stamped).then(()=>{S.syncStatus='ok';shown();}).catch(()=>{S.syncStatus='failed';retryUpload(p);shown();});
 }
 function resumeMission(){
   const p=S.activeProfile,d=loadMissionDraft(p);if(!d||!d.text)return;
@@ -3416,6 +3466,7 @@ function bindMissionEvents(){
     }
     if(st.activeTheme)applyTheme(st.activeTheme);
     render();
+    if(S.resumedDraft)resumeQuestionAfterRefresh(p);
     // Then pull from Supabase and update if data exists there
     const remote=await pullFromSupabase(p);
     applyRemoteIfStillNewer(p,remote);
