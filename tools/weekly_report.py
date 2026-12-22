@@ -1,6 +1,6 @@
 """Weekly Genius App report: python3 -I tools/weekly_report.py
 Reads both kids' state from Supabase and prints a plain-text summary of the last 7 days."""
-import json, urllib.request, datetime, collections, re
+import json, urllib.request, datetime, collections, os, re
 
 URL = "https://dtcsjhxfnjxnfeyfeeaj.supabase.co/rest/v1/child_state?child_id=eq.{}&select=state"
 KEY = "sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK"
@@ -17,6 +17,19 @@ def pct(c, t):
     return f"{round(100 * c / t)}% ({c}/{t})" if t else "n/a"
 
 
+def parts_total():
+    """How many Mission parts exist per child, counted from the app itself."""
+    app = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "index.html"), encoding="utf-8").read()
+    block = app[app.index("const MISSION_SERIES={"):app.index("const MISSION_SCREENS=")]
+    val, gio = block.split("\n  gio:{id:", 1)
+    return {"valentino": val.count("\n      {title:"), "gio": gio.count("\n      {title:")}
+
+
+def missions_left(cid, log):
+    return PARTS[cid] - max((m.get("part", 0) + 1 for m in log), default=0)
+
+
+PARTS = parts_total()
 for cid, (name, focus) in KIDS.items():
     req = urllib.request.Request(URL.format(cid), headers={"apikey": KEY, "Authorization": "Bearer " + KEY})
     st = json.load(urllib.request.urlopen(req))[0]["state"]
@@ -107,7 +120,11 @@ for cid, (name, focus) in KIDS.items():
         if low:
             print(f"FLAG: sessions under 60% reading: {', '.join(low)}")
     # Missions (Read -> Make -> Show): kept in their own log, not in sessionHistory
+    left = missions_left(cid, st.get("missionLog", []))
+    print(f"Missions left to do: {left} of {PARTS[cid]}")
     ms = [m for m in st.get("missionLog", []) if datetime.datetime.strptime(m["date"], "%a %b %d %Y") >= week_ago.replace(hour=0, minute=0)]
+    if left <= max(3, len(ms) + 2):  # could run out before the next weekly report (Gio ran out Dec 21, 2026)
+        print(f"FLAG: {name} has only {left} Missions left -> new ones must be written before he runs out (needs Anthony)")
     if ms:
         chk = [c for m in ms for c in m.get("check", [])]
         wu = [w for m in ms for w in m.get("warmup", [])]

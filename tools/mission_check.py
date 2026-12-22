@@ -129,6 +129,19 @@ def session(cid, h):
     }
 
 
+def parts_total():
+    """How many Mission parts exist per child, counted from the app itself."""
+    app = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "index.html"), encoding="utf-8").read()
+    block = app[app.index("const MISSION_SERIES={"):app.index("const MISSION_SCREENS=")]
+    val, gio = block.split("\n  gio:{id:", 1)
+    return {"valentino": val.count("\n      {title:"), "gio": gio.count("\n      {title:")}
+
+
+def missions_left(cid, log):
+    return PARTS[cid] - max((m.get("part", 0) + 1 for m in log), default=0)
+
+
+PARTS = parts_total()
 out = {"date": today, "kids": {}, "report": {}}
 for cid in ("gio", "valentino"):
     req = urllib.request.Request(URL.format(cid), headers={"apikey": KEY, "Authorization": "Bearer " + KEY})
@@ -142,6 +155,7 @@ for cid in ("gio", "valentino"):
     out["report"][cid] = {
         "stories_turned_off_by_parent": bool(st.get("storiesOff")),  # then no reading/math is expected
         "reading_level": st.get("readingLevel"), "math_level": st.get("mathLevel"),
+        "missions_left": missions_left(cid, ms),  # 0 means he has nothing to do: write more
         "last_mission": lm.strftime(FMT) if lm else None, "days_since_mission": (day - lm).days if lm else None,
         "last_reading_math_session": ls.strftime(FMT) if ls else None, "days_since_session": (day - ls).days if ls else None,
         "sessions_today": [session(cid, h) for h in hs if ago(h) == 0],

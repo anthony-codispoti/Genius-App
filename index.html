@@ -401,7 +401,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-19b';
+const APP_VERSION='v2026-12-21a';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -3013,6 +3013,78 @@ const MISSION_SERIES={
         make:'Make a highlight reel under 60 seconds from at least 3 clips, with a title and music, and export it.',
         done:['3 or more clips, trimmed','Best clip first','Title and music','Exported it'],
         proof:'a Riverside edit timeline with 3 or more separate clips, a text box on top of the video, and a separate music track',rv:'an edit with 3+ clips, text and music updated today, and an export'},
+      // Parts 11-20 (added Dec 21, 2026, after he finished the first 10): the
+      // next level of editing. Steps read from Riverside's Help Center that day.
+      {title:'Smooth Transitions',
+        steps:['Open an edit that has at least 2 clips on the timeline.','Hover over the spot between two clips on the timeline.','Click the Transition icon that appears.','In the Transition panel, hover over a transition to preview it. Click the one you want.','Under Duration, drag the slider to make it shorter or longer.','Do it again between two other clips, or at the very start or end of the video.'],
+        tips:['A transition is the effect that takes you from one clip to the next, like a fade or a wipe.','Short transitions feel fast. Long ones slow the video down.','To take one off, click the Transition icon again and select None.'],
+        check:[{q:'In the Transition panel, what do you change to make a transition shorter or longer?',answer:'Duration',accept:['duration']},{q:'What do you select in the Transition panel to take a transition off?',answer:'None',accept:[' none ']}],
+        make:'Add 2 transitions to a video that has at least 2 clips.',
+        done:['Added a transition between two clips','Added a second transition','Changed the Duration of one'],
+        proof:'the Riverside editor with the Transition panel open and a transition chosen (not None), or transitions visible between clips on the timeline',rv:'an edit updated today with at least 2 transitions'},
+      {title:'Sound Effects',
+        steps:['Open your edit in the editor.','Move the playhead to the exact moment you want the sound.','In the editor toolbar on the right, click Audio.','At the top of the Audio panel, click the Sound Effects tab.','Search for a sound, like whoosh or crowd. Click the play icon to preview it.','Click the plus icon next to the sound to add it at the playhead.','Drag the edges of the sound on the timeline to change how long it lasts.'],
+        tips:['Put the sound right on the action: the catch, the hit or the cut.','Two or three good sounds are enough. Too many gets noisy.'],
+        check:[{q:'In the Audio panel, which tab do you click to find sounds like a whoosh?',answer:'Sound Effects',accept:['sound effect','effects']},{q:'Which icon adds the sound to your timeline?',answer:'The plus icon',accept:['plus']}],
+        make:'Add 2 sound effects to your video, each one right on a big moment.',
+        done:['Previewed at least 3 sounds','Added 2 sound effects','Lined each one up with a big moment'],
+        proof:'a Riverside edit with at least 2 separate sound effect clips on the timeline (short audio clips, not just one long song)',rv:'an edit updated today with at least 2 sound effect clips'},
+      {title:'Volume and Fades',
+        steps:['Open an edit that has a song on the timeline. (No song yet? Click Audio and add one.)','Hover over the song on the timeline and click the three dots.','Change the Volume so you can still hear the video over the music.','Change the Fade in duration so the song starts softly.','Change the Fade out duration so the song ends softly.','Play the start and the end to hear the difference.'],
+        tips:['A fade in means the sound starts quiet and gets louder. A fade out is the opposite.','If the announcer is hard to hear, the music is too loud.'],
+        check:[{q:'What do you click on the song to find its Volume and fades?',answer:'The three dots',accept:['dots','three dot','3 dot']},{q:'Which setting makes a song end softly?',answer:'Fade out duration',accept:['fade out','fadeout']}],
+        make:'Set the volume of your song and give it a fade in and a fade out.',
+        done:['Lowered the music so I can hear the video','Added a fade in','Added a fade out'],
+        proof:'the Riverside editor with a song on the timeline and the song\'s menu open, showing its Volume, Fade in or Fade out settings',rv:'an edit updated today with a music track that has a changed volume or a fade'},
+      {title:'Put a Picture on Your Video',
+        steps:['Open your edit and move the playhead to where the picture should appear.','In the editing toolbar, click Stock to look for a picture, or click Your media and then Upload to use your own.','Click the picture to add it on top of the video.','On the video, drag the corners of the picture to resize it. Drag the picture to move it.','Click the picture to open its menu. Try Border radius to round the corners, or Shadow.','On the timeline, drag the ends of the picture to set how long it stays.'],
+        tips:['Something you put on top of a video is called an overlay.','Do not cover the action. A corner is usually a good spot.'],
+        check:[{q:'What do you drag to resize the picture?',answer:'Its corners',accept:['corner']},{q:'What is something you put on top of a video called?',answer:'An overlay',accept:['overlay','over lay']}],
+        make:'Add a picture on top of your video, like a football or a trophy, and make it show for only a few seconds.',
+        done:['Added a picture','Resized it and moved it off the action','Set how long it stays'],
+        proof:'a Riverside edit with a picture placed on top of the video (the picture shows on the video, or as its own clip on the timeline)',rv:'an edit updated today with an image overlay'},
+      {title:'Put a Video on Top of a Video',
+        steps:['Open your edit and move the playhead to where the second video should appear.','In the editing toolbar, click Your media.','In the Videos panel, click Upload and choose another video. (Or click Stock to pick a free one.)','Click the video to add it on top of your first one.','Click it on the screen to open its menu. Click Fill to cover the whole frame, or drag its corners to make it small.','Click the Volume icon in the same menu and turn its sound down.','On the timeline, drag its ends to set how long it stays.'],
+        tips:['Editors call this B-roll: extra video that plays while the main video keeps going.','Use it to show another angle, the crowd or the scoreboard.'],
+        check:[{q:'What do editors call extra video that plays over the main video?',answer:'B-roll',accept:['b-roll','b roll','broll']},{q:'Which button makes the second video cover the whole frame?',answer:'Fill',accept:[' fill ']}],
+        make:'Add a second video on top of your main video for a few seconds.',
+        done:['Added a second video on top','Used Fill or made it small','Turned its sound down','Set how long it stays'],
+        proof:'a Riverside edit with a second video on top of the main one (its own video clip on a separate row of the timeline, or a smaller video showing on top of the main video)',rv:'an edit updated today with a video overlay'},
+      {title:'Zoom In on the Action',
+        steps:['Open your edit in the editor.','On the timeline, click Split just before and just after the play you want to zoom in on.','With the playhead on that play, click the video on the screen.','Above the video, click the crop icon.','Drag the slider to zoom in. Then drag the video so the player is in the middle.','In the menu below the video, pick This scene so only this part changes.','Click outside the video to save it, then play it.'],
+        tips:['To crop means to cut off the edges so the middle looks bigger.','Do not zoom too far, or the picture gets blurry.'],
+        check:[{q:'Which icon above the video lets you zoom in?',answer:'The crop icon',accept:['crop']},{q:'In the menu below the video, what do you pick so only this part changes?',answer:'This scene',accept:['this scene']}],
+        make:'Zoom in on one big play so the player is easy to see.',
+        done:['Split before and after the play','Zoomed in with the crop icon','Put the player in the middle'],
+        proof:'the Riverside editor with the crop controls open (a zoom slider or percentage) on the video, or a video that is clearly zoomed in on a player',rv:'an edit updated today with a section that is cropped or zoomed in'},
+      {title:'Make the Colors Pop',
+        steps:['Open your edit in the editor.','In the editor toolbar, click Tracks.','Click the name of your video track.','Next to Color adjustments, click the Settings icon.','Drag the Brightness slider if the video is too dark or too light.','Drag the Contrast and Saturation sliders a little to the right.','Play the video. If it looks fake, drag the sliders back a bit.'],
+        tips:['Saturation is how strong the colors are. Contrast is the difference between the light and dark parts.','Small changes look the most professional.'],
+        check:[{q:'Which slider makes the colors stronger?',answer:'Saturation',accept:['saturat']},{q:'Which button in the toolbar do you click first to change colors?',answer:'Tracks',accept:['track']}],
+        make:'Change the brightness, contrast and saturation so your video looks better than the original.',
+        done:['Opened Color adjustments','Changed Brightness, Contrast and Saturation','Played it to check it still looks real'],
+        proof:'the Riverside Color adjustment panel with at least 2 sliders or numbers changed from zero',rv:'an edit updated today with color adjustments on a video track'},
+      {title:'Cut With Words',
+        steps:['Open a video that has talking in it. Announcers count.','Find the transcript: the words from the video, written out.','Click and drag to highlight words you do not need.','Click Delete. The words turn gray with a line through them, and that part of the video is cut.','Changed your mind? Click the gray words to bring them back.','Do it again until only the best talking is left.'],
+        tips:['A transcript is a written copy of everything said in the video.','This is often faster than hunting for the right spot on the timeline.'],
+        check:[{q:'What is the written copy of everything said in a video called?',answer:'A transcript',accept:['transcript','transcrip']},{q:'What color do the words turn after you delete them?',answer:'Gray',accept:['gray','grey']}],
+        make:'Use the transcript to cut at least 3 parts out of a video that has talking in it.',
+        done:['Highlighted words in the transcript','Deleted at least 3 parts','Played it to check it still makes sense'],
+        proof:'the Riverside transcript with some words deleted (gray with a line through them)',rv:'an edit updated today with several sections cut out'},
+      {title:'Hype Short',
+        steps:['Upload a new video and open it in the editor.','Use Split and Delete to cut it to the best 10 to 20 seconds, in at least 2 clips.','Click the aspect ratio at the top and choose 9:16 Vertical.','Zoom in on the big play with the crop icon.','Add a transition between two clips.','Click Audio. Add a song, then a sound effect from the Sound Effects tab.','Click Export, choose Video, and click Export video.'],
+        tips:['Line the sound effect up with the biggest moment.','Watch it once on mute and once with your eyes closed. Both should feel exciting.'],
+        check:[{q:'What should the sound effect line up with?',answer:'The biggest moment',accept:['moment','big']},{q:'What shape should a Short be: 16:9 or 9:16?',answer:'9:16',accept:['9:16','9 16','916','vertical']}],
+        make:'Make a vertical hype Short with a zoom, a transition, a song and a sound effect.',
+        done:['Cut it to 10 to 20 seconds','Made it 9:16 Vertical','Added a zoom and a transition','Added a song and a sound effect','Exported it'],
+        proof:'a Riverside edit with a tall vertical (9:16) canvas, at least 2 clips, and at least 2 separate audio clips on the timeline (a song and a sound effect)',rv:'a vertical edit with 2+ clips, music and a sound effect updated today, and an export'},
+      {title:'Final Project: Top 5 Countdown',
+        steps:['Pick your top 5 plays. Upload the clips you need with Your media.','Put them on the timeline in order: number 5 first, number 1 last. Trim each one with Split and Delete.','Click Text and label each play: 5, 4, 3, 2, 1.','Add transitions between the plays.','Click Audio and add a song. Click its three dots and set a Fade out duration.','Add a sound effect when number 1 starts.','Click Export in the top right, choose Video, and click Export video.'],
+        tips:['A countdown saves the best for last, so people keep watching to see number 1.','Keep each play under 10 seconds.'],
+        check:[{q:'In a countdown, which play goes last?',answer:'Number 1, the best one',accept:[' 1 ',' one ','best']},{q:'How long should each play be?',answer:'Under 10 seconds',accept:['10',' ten ']}],
+        make:'Make a Top 5 countdown video with 5 plays, a number on each one, transitions and music, and export it.',
+        done:['Put 5 plays in order from 5 to 1','Put a number on each play','Added transitions and a song','Exported it'],
+        proof:'a Riverside edit timeline with 5 or more separate clips, several number text boxes, and a separate music track',rv:'an edit with 5+ clips, 5 text labels and music updated today, and an export'},
     ]},
 };
 const MISSION_SCREENS=new Set(['mission-loading','mission-warmup','mission-read','mission-check','mission-make','mission-show','mission-grading','mission-done']);
@@ -3041,7 +3113,7 @@ function missionWarmupQs(st,ser){
 }
 
 function buildHowToPrompt(p,ser,part,idx,level){
-  return`Write lesson ${idx+1} of 10 in a how-to series called "${ser.title}" for ${p.name}, age ${p.age}. He is learning Riverside (a website for recording and editing video) from zero.
+  return`Write lesson ${idx+1} of ${ser.parts.length} in a how-to series called "${ser.title}" for ${p.name}, age ${p.age}. He is learning to edit video in Riverside (a website for recording and editing video)${idx<10?' from zero':'. He already knows the basics: split and trim, text, music, 9:16 vertical, captions, several clips and export'}.
 LESSON: "${part.title}"
 This is a plain, practical how-to lesson. Do NOT write a story: no characters, no made-up scenes, no "imagine you are a coach", and no football comparisons. Talk to the reader directly and clearly, like a good teacher.
 Write it in this order, with a blank line between parts:
@@ -3060,7 +3132,7 @@ Length: about ${ser.words} words. Plain text only: no title line, no markdown, n
 function buildMissionTextPrompt(p,ser,part,idx,level,prevTitle){
   if(ser.howto)return buildHowToPrompt(p,ser,part,idx,level);
   const art=ser.kind==='art';
-  return`${art?`Write part ${idx+1} of 10 of a story series for ${p.name}, age ${p.age}.`:`Write article ${idx+1} of 10 in a series called "${ser.title}" for ${p.name}, age ${p.age}.`}
+  return`${art?`Write part ${idx+1} of ${ser.parts.length} of a story series for ${p.name}, age ${p.age}.`:`Write article ${idx+1} of ${ser.parts.length} in a series called "${ser.title}" for ${p.name}, age ${p.age}.`}
 SERIES: ${ser.world}
 ${prevTitle?`Last time: "${prevTitle}". ${art?'Open with one sentence that reminds the reader what happened last time.':''}`:''}
 THIS ${art?'PART':'ARTICLE'}: "${part.title}"
