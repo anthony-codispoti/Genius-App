@@ -154,6 +154,7 @@ for cid in ("gio", "valentino"):
     lm, ls = last(ms), last(hs)
     out["report"][cid] = {
         "stories_turned_off_by_parent": bool(st.get("storiesOff")),  # then no reading/math is expected
+        "reading_math_status": "turned off by Dad, Missions only: a day without reading/math is expected, not a miss" if st.get("storiesOff") else "on",
         "reading_level": st.get("readingLevel"), "math_level": st.get("mathLevel"),
         "missions_left": missions_left(cid, ms),  # 0 means he has nothing to do: write more
         "last_mission": lm.strftime(FMT) if lm else None, "days_since_mission": (day - lm).days if lm else None,
