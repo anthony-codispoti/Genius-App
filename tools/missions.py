@@ -8,7 +8,7 @@ import datetime, html, json, os, re, shutil, subprocess, sys, tempfile, urllib.r
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(HERE, "..", "index.html")
-LOW = 10    # write more when this many or fewer are left (the most he can do is 2 a day)
+LOW = 5     # write more when this many or fewer are left (owner, Dec 21 2026); checked daily, he can do 2 a day
 BATCH = 10
 URL = "https://dtcsjhxfnjxnfeyfeeaj.supabase.co/rest/v1/child_state?child_id=eq.{}&select=state"
 KEY = "sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK"
