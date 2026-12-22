@@ -401,7 +401,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-21a';
+const APP_VERSION='v2026-12-21b';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -3133,7 +3133,7 @@ function buildMissionTextPrompt(p,ser,part,idx,level,prevTitle){
   if(ser.howto)return buildHowToPrompt(p,ser,part,idx,level);
   const art=ser.kind==='art';
   return`${art?`Write part ${idx+1} of ${ser.parts.length} of a story series for ${p.name}, age ${p.age}.`:`Write article ${idx+1} of ${ser.parts.length} in a series called "${ser.title}" for ${p.name}, age ${p.age}.`}
-SERIES: ${ser.world}
+SERIES: ${part.world||ser.world}
 ${prevTitle?`Last time: "${prevTitle}". ${art?'Open with one sentence that reminds the reader what happened last time.':''}`:''}
 THIS ${art?'PART':'ARTICLE'}: "${part.title}"
 ${art?`The reader will draw this place in pixel art afterwards, so describe it so it can be pictured. Each of these details must appear plainly in its own sentence, spread through the middle of the story (not all in the first paragraph):`:`The article must clearly explain each of these ideas, each in its own paragraph, with an example:`}

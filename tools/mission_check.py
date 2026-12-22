@@ -156,7 +156,7 @@ for cid in ("gio", "valentino"):
         "stories_turned_off_by_parent": bool(st.get("storiesOff")),  # then no reading/math is expected
         "reading_math_status": "turned off by Dad, Missions only: a day without reading/math is expected, not a miss" if st.get("storiesOff") else "on",
         "reading_level": st.get("readingLevel"), "math_level": st.get("mathLevel"),
-        "missions_left": missions_left(cid, ms),  # 0 means he has nothing to do: write more
+        "missions_left": missions_left(cid, ms),  # more are written automatically by the Mac task genius-mission-writer
         "last_mission": lm.strftime(FMT) if lm else None, "days_since_mission": (day - lm).days if lm else None,
         "last_reading_math_session": ls.strftime(FMT) if ls else None, "days_since_session": (day - ls).days if ls else None,
         "sessions_today": [session(cid, h) for h in hs if ago(h) == 0],

@@ -121,10 +121,8 @@ for cid, (name, focus) in KIDS.items():
             print(f"FLAG: sessions under 60% reading: {', '.join(low)}")
     # Missions (Read -> Make -> Show): kept in their own log, not in sessionHistory
     left = missions_left(cid, st.get("missionLog", []))
-    print(f"Missions left to do: {left} of {PARTS[cid]}")
+    print(f"Missions left to do: {left} of {PARTS[cid]} (more are written automatically; nothing for Anthony to do)")
     ms = [m for m in st.get("missionLog", []) if datetime.datetime.strptime(m["date"], "%a %b %d %Y") >= week_ago.replace(hour=0, minute=0)]
-    if left <= max(3, len(ms) + 2):  # could run out before the next weekly report (Gio ran out Dec 21, 2026)
-        print(f"FLAG: {name} has only {left} Missions left -> new ones must be written before he runs out (needs Anthony)")
     if ms:
         chk = [c for m in ms for c in m.get("check", [])]
         wu = [w for m in ms for w in m.get("warmup", [])]
