@@ -75,7 +75,7 @@ def check_part(kid, p, seen, last):
     bad = []
     say = bad.append
     need = {"title": str, "steps": list, "check": list, "make": str}
-    need.update({"tips": list, "done": list, "proof": str, "rv": str, "src": list, "buttons": list} if kid == "gio"
+    need.update({"tips": list, "done": list, "proof": str, "shot": list, "rv": str, "src": list, "buttons": list} if kid == "gio"
                 else {"details": list, "cause": str})
     for k, t in need.items():
         if not isinstance(p.get(k), t) or not p[k]:
@@ -105,6 +105,7 @@ def check_part(kid, p, seen, last):
     if kid == "gio":
         size("tips", 2, 3, 200)
         size("done", 2, 5, 90)
+        size("shot", 2, 5, 200)  # exact clicks to take the screenshot(s) that prove it
         told = " ".join(p["steps"] + p["tips"])
         steps = " ".join(p["steps"]).lower()
         try:
@@ -165,7 +166,7 @@ def add(kid, path):
     if fail:
         print("Nothing was added. Fix these and run it again.")
         sys.exit(1)
-    order = ["world", "details", "cause", "steps", "tips", "check", "make", "done", "proof", "rv"]
+    order = ["world", "details", "cause", "steps", "tips", "check", "make", "done", "shot", "proof", "rv"]
     js = lambda x: json.dumps(x, ensure_ascii=False)
     text = f"      // Added {datetime.date.today()} by the automatic Mission writer (tools/missions.py)\n"
     for p in parts:

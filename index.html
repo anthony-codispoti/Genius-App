@@ -401,7 +401,7 @@ const SB_KEY='sb_publishable_-Nct9kceaJsPAlZ8jhStGw_EujErrUK';
 // file). Lets an already-open tab detect it's running stale code — including
 // bfcache-restored tabs, which "refresh" without re-running any script — and
 // prompt a real reload instead of silently misbehaving with old logic.
-const APP_VERSION='v2026-12-21b';
+const APP_VERSION='v2026-12-22a';
 
 // ─── State helpers ─────────────────────────────────────────────────────────────
 const PARENT_PIN='48954895';
@@ -2940,6 +2940,7 @@ const MISSION_SERIES={
   // explain them but never change them. Check questions are fixed and factual.
   // proof = what his screenshot must show; rv = what the nightly Riverside
   // check looks for in his studio (tools/mission_check.py prints it).
+  // shot = the exact clicks to take the picture(s) that prove it.
   gio:{id:'film-room-1',title:'The Film Room',kind:'video',tool:'Riverside',words:350,howto:true,
     world:'Practical how-to lessons that teach a 12-year-old to edit his own videos in Riverside (a website for editing video). He uploads videos from anywhere: game footage, phone videos, screen recordings.',
     parts:[
@@ -3021,13 +3022,15 @@ const MISSION_SERIES={
         check:[{q:'In the Transition panel, what do you change to make a transition shorter or longer?',answer:'Duration',accept:['duration']},{q:'What do you select in the Transition panel to take a transition off?',answer:'None',accept:[' none ']}],
         make:'Add 2 transitions to a video that has at least 2 clips.',
         done:['Added a transition between two clips','Added a second transition','Changed the Duration of one'],
-        proof:'the Riverside editor with the Transition panel open and a transition chosen (not None), or transitions visible between clips on the timeline',rv:'an edit updated today with at least 2 transitions'},
+        shot:["Take one picture for each transition, so 2 pictures.", "On the timeline, click the Transition icon at your first transition. The Transitions panel opens.", "Scroll inside the panel until you see the one you picked, with an outline around it. Take a screenshot.", "Do the same at your second transition and take another screenshot.", "Add both pictures here, then press Check."],
+        proof:'2 transitions that are set. Each one counts if its Transition icon shows on the timeline, or if the Transitions panel is open on it with a choice other than None picked',rv:'an edit updated today with at least 2 transitions'},
       {title:'Sound Effects',
         steps:['Open your edit in the editor.','Move the playhead to the exact moment you want the sound.','In the editor toolbar on the right, click Audio.','At the top of the Audio panel, click the Sound Effects tab.','Search for a sound, like whoosh or crowd. Click the play icon to preview it.','Click the plus icon next to the sound to add it at the playhead.','Drag the edges of the sound on the timeline to change how long it lasts.'],
         tips:['Put the sound right on the action: the catch, the hit or the cut.','Two or three good sounds are enough. Too many gets noisy.'],
         check:[{q:'In the Audio panel, which tab do you click to find sounds like a whoosh?',answer:'Sound Effects',accept:['sound effect','effects']},{q:'Which icon adds the sound to your timeline?',answer:'The plus icon',accept:['plus']}],
         make:'Add 2 sound effects to your video, each one right on a big moment.',
         done:['Previewed at least 3 sounds','Added 2 sound effects','Lined each one up with a big moment'],
+        shot:["Look at the timeline and find your 2 sound effects.", "Click the minus next to the zoom slider above the timeline until both sounds fit on the screen.", "Take one screenshot of the whole Riverside window."],
         proof:'a Riverside edit with at least 2 separate sound effect clips on the timeline (short audio clips, not just one long song)',rv:'an edit updated today with at least 2 sound effect clips'},
       {title:'Volume and Fades',
         steps:['Open an edit that has a song on the timeline. (No song yet? Click Audio and add one.)','Hover over the song on the timeline and click the three dots.','Change the Volume so you can still hear the video over the music.','Change the Fade in duration so the song starts softly.','Change the Fade out duration so the song ends softly.','Play the start and the end to hear the difference.'],
@@ -3035,6 +3038,7 @@ const MISSION_SERIES={
         check:[{q:'What do you click on the song to find its Volume and fades?',answer:'The three dots',accept:['dots','three dot','3 dot']},{q:'Which setting makes a song end softly?',answer:'Fade out duration',accept:['fade out','fadeout']}],
         make:'Set the volume of your song and give it a fade in and a fade out.',
         done:['Lowered the music so I can hear the video','Added a fade in','Added a fade out'],
+        shot:["Hover over your song on the timeline and click the three dots, so the menu stays open.", "Make sure you can see the Volume and fade numbers you changed.", "Take one screenshot of the whole Riverside window with the menu open."],
         proof:'the Riverside editor with a song on the timeline and the song\'s menu open, showing its Volume, Fade in or Fade out settings',rv:'an edit updated today with a music track that has a changed volume or a fade'},
       {title:'Put a Picture on Your Video',
         steps:['Open your edit and move the playhead to where the picture should appear.','In the editing toolbar, click Stock to look for a picture, or click Your media and then Upload to use your own.','Click the picture to add it on top of the video.','On the video, drag the corners of the picture to resize it. Drag the picture to move it.','Click the picture to open its menu. Try Border radius to round the corners, or Shadow.','On the timeline, drag the ends of the picture to set how long it stays.'],
@@ -3042,6 +3046,7 @@ const MISSION_SERIES={
         check:[{q:'What do you drag to resize the picture?',answer:'Its corners',accept:['corner']},{q:'What is something you put on top of a video called?',answer:'An overlay',accept:['overlay','over lay']}],
         make:'Add a picture on top of your video, like a football or a trophy, and make it show for only a few seconds.',
         done:['Added a picture','Resized it and moved it off the action','Set how long it stays'],
+        shot:["Move the playhead to a moment when your picture is on the screen.", "Take one screenshot of the whole Riverside window, with the video and the timeline showing."],
         proof:'a Riverside edit with a picture placed on top of the video (the picture shows on the video, or as its own clip on the timeline)',rv:'an edit updated today with an image overlay'},
       {title:'Put a Video on Top of a Video',
         steps:['Open your edit and move the playhead to where the second video should appear.','In the editing toolbar, click Your media.','In the Videos panel, click Upload and choose another video. (Or click Stock to pick a free one.)','Click the video to add it on top of your first one.','Click it on the screen to open its menu. Click Fill to cover the whole frame, or drag its corners to make it small.','Click the Volume icon in the same menu and turn its sound down.','On the timeline, drag its ends to set how long it stays.'],
@@ -3049,6 +3054,7 @@ const MISSION_SERIES={
         check:[{q:'What do editors call extra video that plays over the main video?',answer:'B-roll',accept:['b-roll','b roll','broll']},{q:'Which button makes the second video cover the whole frame?',answer:'Fill',accept:[' fill ']}],
         make:'Add a second video on top of your main video for a few seconds.',
         done:['Added a second video on top','Used Fill or made it small','Turned its sound down','Set how long it stays'],
+        shot:["Move the playhead to a moment when your second video is playing.", "Click the minus next to the zoom slider above the timeline until both videos on the timeline fit on the screen.", "Take one screenshot of the whole Riverside window, with the video and the timeline showing."],
         proof:'a Riverside edit with a second video on top of the main one (its own video clip on a separate row of the timeline, or a smaller video showing on top of the main video)',rv:'an edit updated today with a video overlay'},
       {title:'Zoom In on the Action',
         steps:['Open your edit in the editor.','On the timeline, click Split just before and just after the play you want to zoom in on.','With the playhead on that play, click the video on the screen.','Above the video, click the crop icon.','Drag the slider to zoom in. Then drag the video so the player is in the middle.','In the menu below the video, pick This scene so only this part changes.','Click outside the video to save it, then play it.'],
@@ -3056,6 +3062,7 @@ const MISSION_SERIES={
         check:[{q:'Which icon above the video lets you zoom in?',answer:'The crop icon',accept:['crop']},{q:'In the menu below the video, what do you pick so only this part changes?',answer:'This scene',accept:['this scene']}],
         make:'Zoom in on one big play so the player is easy to see.',
         done:['Split before and after the play','Zoomed in with the crop icon','Put the player in the middle'],
+        shot:["Move the playhead to the play you zoomed in on.", "Click the video, then click the crop icon above it, so the zoom slider shows.", "Take one screenshot of the whole Riverside window."],
         proof:'the Riverside editor with the crop controls open (a zoom slider or percentage) on the video, or a video that is clearly zoomed in on a player',rv:'an edit updated today with a section that is cropped or zoomed in'},
       {title:'Make the Colors Pop',
         steps:['Open your edit in the editor.','In the editor toolbar, click Tracks.','Click the name of your video track.','Next to Color adjustments, click the Settings icon.','Drag the Brightness slider if the video is too dark or too light.','Drag the Contrast and Saturation sliders a little to the right.','Play the video. If it looks fake, drag the sliders back a bit.'],
@@ -3063,6 +3070,7 @@ const MISSION_SERIES={
         check:[{q:'Which slider makes the colors stronger?',answer:'Saturation',accept:['saturat']},{q:'Which button in the toolbar do you click first to change colors?',answer:'Tracks',accept:['track']}],
         make:'Change the brightness, contrast and saturation so your video looks better than the original.',
         done:['Opened Color adjustments','Changed Brightness, Contrast and Saturation','Played it to check it still looks real'],
+        shot:["Click Tracks, click your video track, then click the Settings icon next to Color adjustments.", "Make sure the sliders you moved are showing.", "Take one screenshot of the whole Riverside window."],
         proof:'the Riverside Color adjustment panel with at least 2 sliders or numbers changed from zero',rv:'an edit updated today with color adjustments on a video track'},
       {title:'Cut With Words',
         steps:['Open a video that has talking in it. Announcers count.','Find the transcript: the words from the video, written out.','Click and drag to highlight words you do not need.','Click Delete. The words turn gray with a line through them, and that part of the video is cut.','Changed your mind? Click the gray words to bring them back.','Do it again until only the best talking is left.'],
@@ -3070,6 +3078,7 @@ const MISSION_SERIES={
         check:[{q:'What is the written copy of everything said in a video called?',answer:'A transcript',accept:['transcript','transcrip']},{q:'What color do the words turn after you delete them?',answer:'Gray',accept:['gray','grey']}],
         make:'Use the transcript to cut at least 3 parts out of a video that has talking in it.',
         done:['Highlighted words in the transcript','Deleted at least 3 parts','Played it to check it still makes sense'],
+        shot:["Scroll the transcript to a place where the words are gray with a line through them.", "Take a screenshot of the whole Riverside window.", "If your cuts are far apart, scroll to the next one and take another picture. Add them all here."],
         proof:'the Riverside transcript with some words deleted (gray with a line through them)',rv:'an edit updated today with several sections cut out'},
       {title:'Hype Short',
         steps:['Upload a new video and open it in the editor.','Use Split and Delete to cut it to the best 10 to 20 seconds, in at least 2 clips.','Click the aspect ratio at the top and choose 9:16 Vertical.','Zoom in on the big play with the crop icon.','Add a transition between two clips.','Click Audio. Add a song, then a sound effect from the Sound Effects tab.','Click Export, choose Video, and click Export video.'],
@@ -3077,6 +3086,7 @@ const MISSION_SERIES={
         check:[{q:'What should the sound effect line up with?',answer:'The biggest moment',accept:['moment','big']},{q:'What shape should a Short be: 16:9 or 9:16?',answer:'9:16',accept:['9:16','9 16','916','vertical']}],
         make:'Make a vertical hype Short with a zoom, a transition, a song and a sound effect.',
         done:['Cut it to 10 to 20 seconds','Made it 9:16 Vertical','Added a zoom and a transition','Added a song and a sound effect','Exported it'],
+        shot:["Click the minus next to the zoom slider above the timeline until all your clips, the song and the sound effect fit on the screen.", "Make sure the tall video shows too.", "Take one screenshot of the whole Riverside window."],
         proof:'a Riverside edit with a tall vertical (9:16) canvas, at least 2 clips, and at least 2 separate audio clips on the timeline (a song and a sound effect)',rv:'a vertical edit with 2+ clips, music and a sound effect updated today, and an export'},
       {title:'Final Project: Top 5 Countdown',
         steps:['Pick your top 5 plays. Upload the clips you need with Your media.','Put them on the timeline in order: number 5 first, number 1 last. Trim each one with Split and Delete.','Click Text and label each play: 5, 4, 3, 2, 1.','Add transitions between the plays.','Click Audio and add a song. Click its three dots and set a Fade out duration.','Add a sound effect when number 1 starts.','Click Export in the top right, choose Video, and click Export video.'],
@@ -3084,6 +3094,7 @@ const MISSION_SERIES={
         check:[{q:'In a countdown, which play goes last?',answer:'Number 1, the best one',accept:[' 1 ',' one ','best']},{q:'How long should each play be?',answer:'Under 10 seconds',accept:['10',' ten ']}],
         make:'Make a Top 5 countdown video with 5 plays, a number on each one, transitions and music, and export it.',
         done:['Put 5 plays in order from 5 to 1','Put a number on each play','Added transitions and a song','Exported it'],
+        shot:["Click the minus next to the zoom slider above the timeline until all 5 clips, the number labels and the song fit on the screen.", "Take one screenshot of the whole Riverside window. If it does not all fit, take 2 or 3 pictures and add them all here."],
         proof:'a Riverside edit timeline with 5 or more separate clips, several number text boxes, and a separate music track',rv:'an edit with 5+ clips, 5 text labels and music updated today, and an export'},
     ]},
 };
@@ -3094,7 +3105,7 @@ function missionLogFor(st,ser){return(st.missionLog||[]).filter(m=>m.series===se
 function missionNextPart(st,ser){const done=missionLogFor(st,ser).map(m=>m.part);return done.length?Math.max(...done)+1:0;}
 function missionsToday(st){const t=new Date().toDateString();return(st.missionLog||[]).filter(m=>m.date===t).length;}
 function missionDraftKey(p){return p.storageKey+'_mission';}
-function saveMissionDraft(){const p=S.activeProfile;if(!p||!S.mission)return;const{image,helpImg,helpLoading,...m}=S.mission;try{localStorage.setItem(missionDraftKey(p),JSON.stringify(m));}catch{}}
+function saveMissionDraft(){const p=S.activeProfile;if(!p||!S.mission)return;const{image,shots,helpImg,helpLoading,...m}=S.mission;try{localStorage.setItem(missionDraftKey(p),JSON.stringify(m));}catch{}}
 function loadMissionDraft(p){try{const m=JSON.parse(localStorage.getItem(missionDraftKey(p))||'null');return m&&m.date===new Date().toDateString()&&!m.saved?m:null;}catch{return null;}}
 function clearMissionDraft(p){try{localStorage.removeItem(missionDraftKey(p));}catch{}}
 function setMission(patch,screen){S.mission={...S.mission,...patch};saveMissionDraft();setState(screen?{screen,error:null}:{});}
@@ -3214,11 +3225,13 @@ function renderMissionCheck(){
   return missionHdr(`Question ${m.ci+1} of 2`)+missionStepDots(1)+(m.cmsg&&!m.cmsg.ok&&!m.cshow?`<details class="mb10" open><summary class="history-story-toggle">📖 Look back at the text</summary><div class="history-story">${eh(m.text)}</div></details>`:'')+missionAnswerCard(q,'mc',m.cmsg,m.cshow)+renderMissionHelp('check');
 }
 function missionChecklist(ser,part){return part.done||part.steps||[];}
+// Dec 22 2026: he drew part 4 on top of part 3 because nothing plainly said not to.
+function newPictureHtml(ser,m){return ser.kind==='art'&&m.part>0?`<div class="card mb12" id="newPictureNote" style="border:2px solid var(--accent);"><p class="bold mb8">🆕 Start a brand new picture</p><p class="text-sm mb0">Don't draw on top of your last one. First save your old picture (Download, then Download .PNG). Then click File, then New, and make it 64 × 64. You should see an empty canvas before you start.</p></div>`:'';}
 function missionProofWant(ser,part){return part.proof||`pixel art the child drew of ${part.title}, showing at least 2 of these: ${(part.details||[]).join('; ')}`;}
 function renderMissionMake(){
   const m=S.mission,ser=missionSeries(S.activeProfile),part=ser.parts[m.part],list=missionChecklist(ser,part),done=m.doneList||[],all=done.length>=list.length;
   clearInterval(S._makeT);S._makeT=setInterval(()=>{const el=document.getElementById('makeTimer');if(S.screen!=='mission-make'||!el){clearInterval(S._makeT);return;}el.innerHTML=makeTimerHtml();},30000);
-  return missionHdr('Make')+missionStepDots(2)+`<div class="card mb12"><h3 class="mb8">Your mission</h3><p class="mb10">${eh(part.make)}</p>${part.topic?`<p class="mb10"><b>Talk about:</b> ${eh(part.topic)}</p>`:''}
+  return missionHdr('Make')+missionStepDots(2)+newPictureHtml(ser,m)+`<div class="card mb12"><h3 class="mb8">Your mission</h3><p class="mb10">${eh(part.make)}</p>${part.topic?`<p class="mb10"><b>Talk about:</b> ${eh(part.topic)}</p>`:''}
   <p class="text-sm bold mb8">Tick each step when you've done it (${done.length} of ${list.length}):</p>
   ${list.map((d,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:normal;margin-bottom:8px;text-align:left;"><input type="checkbox" class="missionDone" data-i="${i}" ${done.includes(i)?'checked':''} style="width:auto;margin-top:3px;"> <span${done.includes(i)?' style="text-decoration:line-through;opacity:.6"':''}>${eh(d)}</span></label>`).join('')}
   <p class="text-xs text-muted mt8">Something isn't where the steps say? Tap <b>Ask for help</b> below and add a screenshot.</p></div>
@@ -3232,31 +3245,55 @@ function feedbackHtml(f,foot){
   if(!f.praise&&!f.next)return f.reason?`<p class="mt12" style="text-align:left;">${eh(f.reason)}</p>`:'';
   return`<div class="mt12" style="text-align:left;border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
   ${f.praise?`<p class="mb8">🌟 ${eh(f.praise)}</p>`:''}${f.next?`<p class="mb0">🎯 ${eh(f.next)}</p>`:''}${foot?`<p class="text-xs text-muted mt8 mb0">${eh(foot)}</p>`:''}</div>`;}
+const MAX_SHOTS=4;
+function proofImages(ser,m){return ser.kind!=='art'&&(m.shots||[]).length?m.shots:m.image?[m.image]:[];}
+function shotStepsHtml(part){
+  const how=part.shot||['Open your edit in Riverside so the thing you made is showing.','Take a screenshot of the whole Riverside window.','If it does not all fit in one picture, take more and add them all here.'];
+  return`<p class="text-sm bold mb8">How to take the picture:</p><ol class="text-sm mb8" style="text-align:left;padding-left:22px;">${how.map(x=>`<li style="margin-bottom:4px;">${eh(x)}</li>`).join('')}</ol>`;
+}
 function renderMissionProof(ser){
-  const m=S.mission,art=ser.kind==='art',pr=m.proofResult,fails=(m.proofTries||[]).filter(t=>!t.pass).length;
-  const img=m.image?`<img src="${m.image.dataUrl}" alt="your proof" style="max-width:100%;max-height:240px;image-rendering:${art?'pixelated':'auto'};border-radius:8px;display:block;margin:8px auto;">`:'';
+  const m=S.mission,art=ser.kind==='art',part=ser.parts[m.part],pr=m.proofResult,fails=(m.proofTries||[]).filter(t=>!t.pass).length;
+  const imgs=proofImages(ser,m),failed=!!(pr&&!pr.pass);
+  const img=imgs.map((x,i)=>`${imgs.length>1?`<p class="text-xs text-muted mt8 mb0">Picture ${i+1}</p>`:''}<img src="${x.dataUrl}" alt="your proof" style="max-width:100%;max-height:240px;image-rendering:${art?'pixelated':'auto'};border-radius:8px;display:block;margin:8px auto;">`).join('');
   return`<div class="card mb12"><h3 class="mb8">📸 Last step: show your work</h3>
-  <p class="text-sm mb8">${art?'Download your picture from Pixilart (Download, then Download .PNG) and upload it here.':'Take a screenshot that shows what you made in Riverside, and upload it here.'}</p>
-  ${art?'':`<p class="text-sm mb8"><b>Your screenshot must show:</b> ${eh(missionProofWant(ser,ser.parts[m.part]))}.</p>`}
-  <input type="file" id="missionFile" accept="image/*" ${m.proofLoading?'disabled':''}>${img}
-  ${pr&&!pr.pass?feedbackHtml(pr,'Almost there! Fix this, then upload a new picture.'):''}${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}
-  ${m.proofLoading?waitCountdownHtml():`<button class="btn btn-primary btn-full btn-lg mt10" id="missionProofBtn" ${m.image?'':'disabled'}>Check my work and finish ✓</button>`}
+  ${art?'<p class="text-sm mb8">Download your picture from Pixilart (Download, then Download .PNG) and upload it here.</p>':`<p class="text-sm mb8"><b>Show this:</b> ${eh(missionProofWant(ser,part))}.</p>${shotStepsHtml(part)}<p class="text-xs text-muted mb8">You can add up to ${MAX_SHOTS} pictures. They are checked together.</p>`}
+  <input type="file" id="missionFile" accept="image/*" ${art?'':'multiple'} ${m.proofLoading?'disabled':''}>${img}
+  ${!art&&imgs.length&&!m.proofLoading?`<button class="btn btn-secondary mt8" id="missionShotsClearBtn">Remove my pictures and start again</button>`:''}
+  ${failed?feedbackHtml(pr,art?'Almost there! Fix this, then upload a new picture.':'Almost there! Add another picture. The ones you already added still count.'):''}${S.error?`<div class="error-box mt10">${eh(S.error)}</div>`:''}
+  ${m.proofLoading?waitCountdownHtml():`<button class="btn btn-primary btn-full btn-lg mt10" id="missionProofBtn" ${imgs.length&&!failed?'':'disabled'}>${failed?(art?'Upload your new picture first ↑':'Add another picture first ↑'):'Check my work and finish ✓'}</button>`}
   ${fails>=3&&!m.proofLoading?`<button class="btn btn-secondary btn-full mt8" id="missionProofSkipBtn">🔒 Is the checker wrong? Ask a parent to look and enter the PIN.</button>`:''}</div>`;
 }
+async function addProofFiles(files){
+  const ser=missionSeries(S.activeProfile),art=ser.kind==='art',m=S.mission;
+  const got=[];for(const f of files)got.push(await prepMissionImage(f));
+  const have=proofImages(ser,m),fresh=got.filter((g,i)=>!have.some(x=>x.dataUrl===g.dataUrl)&&got.findIndex(x=>x.dataUrl===g.dataUrl)===i);
+  if(!fresh.length){
+    // The same picture would only get the same answer.
+    if(m.proofResult&&!m.proofResult.pass)throw new Error(art?'That is the same picture as before. Change your drawing, download it again, then upload the new one.':'You already added that picture. Take a new screenshot and add it.');
+    return;
+  }
+  if(art)m.image=fresh[0];
+  else{m.shots=[...have,...fresh].slice(-MAX_SHOTS);m.image=m.shots[m.shots.length-1];}
+  m.proofResult=null;
+}
 async function checkMissionProof(){
-  const p=S.activeProfile,ser=missionSeries(p),m=S.mission,part=ser.parts[m.part];if(!m.image)return;
+  const p=S.activeProfile,ser=missionSeries(p),m=S.mission,part=ser.parts[m.part],imgs=proofImages(ser,m);if(!imgs.length)return;
   m.proofLoading=true;S.error=null;startWaitCountdown();render();document.getElementById('waitCd')?.scrollIntoView({block:'center',behavior:'smooth'});
+  const last=(m.proofTries||[]).filter(t=>!t.pass).slice(-1)[0];
   const prompt=`${p.name} (age ${p.age}) says he finished this task: ${part.make}
-The attached image is his proof. It should show: ${missionProofWant(ser,part)}.
+${imgs.length>1?`The ${imgs.length} attached images are his proof. Judge them TOGETHER: something shown in any one of them counts.`:'The attached image is his proof.'} It should show: ${missionProofWant(ser,part)}.
 ${ser.kind==='art'?`It must look like simple pixel art he drew himself on a small canvas, not a downloaded picture or screenshot of someone else's art. Rough shapes are fine: be generous about what a shape is meant to be.
-Decide if it shows the task was done. Be fair, not picky: pass it if the main thing is clearly there.`:`It must be a screenshot of Riverside (riverside.com), not some other app.
-Check it strictly, like the nightly check that later reads his Riverside studio. Every part of "It should show" must be clearly visible in the picture. When a number is asked for, count only what you can actually see, and fail it if there are fewer. Do not guess about things hidden or cut off. Never count chapter titles, the project or edit name, captions or transcript text as text boxes on the video.
-If it fails, he will fix it now and upload a new screenshot, so tell him exactly what is missing and the step that fixes it, using the button names from his steps:
-${(part.steps||[]).map((x,i)=>`${i+1}. ${x}`).join('\n')}`}
+Decide if it shows the task was done. Be fair, not picky: pass it if the main thing is clearly there. If parts of an older picture are still behind it, do not fail it for that; just remind him kindly in "next" to start a new empty picture next time (File, then New).`:`Every image must be a screenshot of Riverside (riverside.com), not some other app.
+"It should show" is the whole test. Pass when everything in it is visible across the images. Never ask for anything that is not in it, even if the task mentions more. When a number is asked for, count what you can see in all the images together, and fail it if there are fewer. Do not count the same thing twice. Never count chapter titles, the project or edit name, captions or transcript text as text boxes on the video.
+How Riverside looks: a Transition icon sits on the timeline at the spot between clips, and he has seen it turn purple once a transition is set. In the Transitions panel the chosen one has an outline, and the panel scrolls, so the chosen one can be out of view. If no choice is visible, that does NOT mean None is chosen.
+If it fails, he may well have done the work already and only the picture misses it. So do not tell him to do the work again unless a picture clearly shows it was not done. Say which part you can already see and count, then tell him exactly which ONE picture to add. These are the directions he has for taking the picture:
+${(part.shot||['Take a screenshot of the whole Riverside window with the thing he made showing.']).map((x,i)=>`${i+1}. ${x}`).join('\n')}
+His steps for making it, for the button names:
+${(part.steps||[]).map((x,i)=>`${i+1}. ${x}`).join('\n')}`}${last?`\nLast time he was told: "${last.reason}" Do not take back anything he was given credit for, and do not add new demands.`:''}
 HOW TO TALK TO ${p.name.toUpperCase()}: like a warm coach who is truly proud of him. Pass or fail, start with what he got right. Name the specific things you can actually see he did well and congratulate him sincerely for them (no generic "great job", no gushing, nothing you can't see). Then, gently and as a team ("let's", "we"), say what takes it to mastery.
-Return ONLY JSON: {"pass":true|false,"praise":"1 or 2 short sentences to ${p.name}: the specific things he got right, and a sincere congratulations for them","next":"1 or 2 short, gentle sentences starting 'To master this, let's' or similar: ${ser.kind==='art'?'if it fails, what to add or change so it counts':'if it fails, exactly what is missing and the step that fixes it'}; if it passes, one small thing to try next time to reach mastery"}`;
+Return ONLY JSON: {"pass":true|false,"praise":"1 or 2 short sentences to ${p.name}: the specific things he got right, and a sincere congratulations for them","next":"1 or 2 short, gentle sentences ${ser.kind==='art'?"starting 'To master this, let's' or similar: if it fails, what to add or change so it counts":"in plain words: if it fails, exactly what to click and which one picture to add"}; if it passes, one small thing to try next time to reach mastery"}`;
   try{
-    const r=parseJsonLoose(await callClaude([{role:'user',content:[{type:'image',source:{type:'base64',media_type:m.image.mediaType,data:m.image.dataUrl.split(',')[1]}},{type:'text',text:prompt}]}],'You check children\'s work from a picture. Return only valid JSON.',600));
+    const r=parseJsonLoose(await callClaude([{role:'user',content:[...imgs.map(x=>({type:'image',source:{type:'base64',media_type:x.mediaType,data:x.dataUrl.split(',')[1]}})),{type:'text',text:prompt}]}],'You check children\'s work from pictures. Return only valid JSON.',800));
     if(!r||typeof r.pass!=='boolean')throw new Error('Could not check the picture. Try again.');
     const praise=String(r.praise||'').trim(),nxt=String(r.next||'').trim(),reason=[praise,nxt].filter(Boolean).join(' ')||String(r.reason||'');
     const tries=[...(m.proofTries||[]),{pass:r.pass,reason,praise,next:nxt,at:Date.now()}];
@@ -3288,7 +3325,7 @@ function renderMissionShow(){
 // ─── Mission help: the child can ask Claude when stuck or confused ───────────
 const MISSION_TOOL_NOTES={
   art:'Pixilart (pixilart.com/draw), tool names as shown on the site: File menu at the top, then New, sets Width and Height (use 64 and 64). Left toolbar: Pencil Tool (P), Eraser Tool (E), Brush Tool (R), Line Tool (L), Square Tool (Q), Circle Tool (C), Bucket Tool (B, fills an area), Color Picker Tool (V, copies a color from the picture), Move Tool (M), Select Tool (S), Text Tool (T), Lighten/Darken Tool (D), Dithering Tool (K), Spray Paint Tool (O), Gradient Tool, Hand Tool (H). Colors are in the panel on the right; the two big squares at the bottom left are the primary and secondary colors. Undo and Redo are in the top bar, as are Mirror X and Mirror Y. Layers are in the panel on the right. Save to the computer with Download at the top, then Download .PNG. Never post or share drawings publicly or make an account without a parent.',
-  video:'Riverside (riverside.com). Steps from Riverside\'s Help Center: To record: go to the studio, click Home in the left sidebar, click Record at the top, type your name under "Let\'s check your devices", pick camera, microphone and speaker in the menus (first time: Request Camera Permissions, then Allow), say if you wear headphones, check the preview on the left, click Join Studio, then Record at the bottom of the studio and Stop when done. A chat panel shows upload progress; keep the page open until it finishes; each take has a card with Open project. Each Record and Stop makes a new take. To edit: open the project, click Recordings in the top menu, then Edit under a recording. Cut: highlight words in the transcript and click Delete (they turn gray with a strikethrough; click them to restore). Fix a word: select it, click Correct (or press C), type, click Correct or Correct all. Captions: click Captions in the editor toolbar, pick a style preset, click the caption text to change font, size and colors, drag to move. Export: Export in the top right of the editor, Export, choose Video, pick Video quality, Export video; it arrives by email and in the project\'s Exports tab. Remove pauses is an AI tool in the editor (exact place not confirmed). If you are not sure where something is, say so and suggest a screenshot or asking a parent.',
+  video:'Riverside (riverside.com). Steps from Riverside\'s Help Center: To record: go to the studio, click Home in the left sidebar, click Record at the top, type your name under "Let\'s check your devices", pick camera, microphone and speaker in the menus (first time: Request Camera Permissions, then Allow), say if you wear headphones, check the preview on the left, click Join Studio, then Record at the bottom of the studio and Stop when done. A chat panel shows upload progress; keep the page open until it finishes; each take has a card with Open project. Each Record and Stop makes a new take. To edit: open the project, click Recordings in the top menu, then Edit under a recording. Cut: highlight words in the transcript and click Delete (they turn gray with a strikethrough; click them to restore). Fix a word: select it, click Correct (or press C), type, click Correct or Correct all. Captions: click Captions in the editor toolbar, pick a style preset, click the caption text to change font, size and colors, drag to move. Export: Export in the top right of the editor, Export, choose Video, pick Video quality, Export video; it arrives by email and in the project\'s Exports tab. Transitions: hover between two clips on the timeline and click the Transition icon to open the Transitions panel; the chosen one has an outline. The icon stays on the timeline once a transition is set, and Gio has seen it turn purple. Remove pauses is an AI tool in the editor (exact place not confirmed). If you are not sure where something is, say so and suggest a screenshot or asking a parent.',
 };
 function renderMissionHelp(step){
   const m=S.mission||{},h=(m.help||[]).filter(x=>x.step===step);
@@ -3311,7 +3348,7 @@ THE TEXT HE IS READING:
 ${m.text}
 ---
 HIS MAKE TASK: ${part.make}
-ABOUT THE TOOL: ${MISSION_TOOL_NOTES[ser.kind]}
+${ser.kind==='video'?`HIS STEPS: ${(part.steps||[]).join(' ')}\nWHAT HIS SCREENSHOTS MUST SHOW: ${missionProofWant(ser,part)}. HOW TO TAKE THEM: ${(part.shot||[]).join(' ')} He can add up to ${MAX_SHOTS} pictures.\n`:''}${m.proofResult&&!m.proofResult.pass?`THE PICTURE CHECKER JUST TOLD HIM: ${m.proofResult.reason}\nIf he says he already did it, believe him and help him take the right picture.\n`:''}ABOUT THE TOOL: ${MISSION_TOOL_NOTES[ser.kind]}
 THE 2 MEMORY QUESTIONS (never give or hint at these answers; if he asks for them, tell him to look back at the text): ${(m.qs||[]).map(x=>x.q).join(' | ')}
 ${prior?`EARLIER IN THIS CHAT:\n${prior}\n`:''}${m.helpImg?'He attached a screenshot of what he is looking at.\n':''}HIS QUESTION: ${q||'(see screenshot)'}
 Answer like a patient coach: at most 4 short sentences, simple words for a ${p.age}-year-old, numbered steps if it is a how-to. Explain words he does not know. Help him get unstuck but leave the creative choices to him. If you are not sure where a button is, say what it is usually called and where to look, and that it's fine to ask a parent. Never ask for passwords or personal details. If the question is off-topic, answer briefly and kindly steer back to the mission.`;
@@ -3411,7 +3448,7 @@ function prepMissionImage(file){
     img.onload=()=>{
       const w=img.naturalWidth,h=img.naturalHeight,big=Math.max(w,h),small=big<400;
       // Tiny pixel art is scaled UP with hard edges so the details can be seen.
-      const scale=small?Math.max(1,Math.floor(512/big)):Math.min(1,1200/big);
+      const scale=small?Math.max(1,Math.floor(512/big)):Math.min(1,2000/big);
       const c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);
       const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingEnabled=!small;x.drawImage(img,0,0,c.width,c.height);
       URL.revokeObjectURL(url);
@@ -3525,7 +3562,8 @@ function bindMissionEvents(){
   on('missionProofSkipBtn','click',()=>showPinModal(()=>finishMission(true),'Parent: look at the picture first. Your PIN finishes this Mission.'));
   [['missionAbout','about'],['missionScript','script'],['missionRec','recording']].forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{S.mission[k]=el.value;saveMissionDraft();});});
   document.querySelectorAll('.missionDone').forEach(el=>el.addEventListener('change',()=>{const y=window.scrollY;setMission({doneList:[...document.querySelectorAll('.missionDone')].filter(x=>x.checked).map(x=>+x.dataset.i)});window.scrollTo(0,y);}));
-  on('missionFile','change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{S.mission.image=await prepMissionImage(f);S.mission.proofResult=null;setState({error:null});}catch(err){setState({error:err.message});}});
+  on('missionFile','change',async e=>{const fs=[...(e.target.files||[])];if(!fs.length)return;try{await addProofFiles(fs);setState({error:null});}catch(err){setState({error:err.message});}});
+  on('missionShotsClearBtn','click',()=>{S.mission.shots=[];S.mission.image=null;S.mission.proofResult=null;setState({error:null});});
   on('missionHandInBtn','click',e=>{e.currentTarget.disabled=true;handleMissionHandIn();});
   on('missionMoreBtn','click',e=>{e.currentTarget.disabled=true;startMission(true);});
   on('missionHelpOpenBtn','click',()=>{S.mission.helpOpen=true;render();const el=document.getElementById('missionHelpInput');if(el)el.focus();});
